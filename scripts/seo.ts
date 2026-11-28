@@ -76,6 +76,18 @@ function jsonLd(route: Route): string {
   return `<script type="application/ld+json">${json}</script>`;
 }
 
+function websiteJsonLd(): string {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Lusia",
+    alternateName: ["Lusia JS", "lusiajs"],
+    url: `${SITE}/`,
+  };
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  return `<script type="application/ld+json">${json}</script>`;
+}
+
 function headTags(route: Route): string[] {
   const url = esc(canonicalUrl(route));
   const tags = [
@@ -87,7 +99,7 @@ function headTags(route: Route): string[] {
     `<meta name="twitter:title" content="${esc(route.title)}" />`,
     `<meta name="twitter:description" content="${esc(route.description)}" />`,
   ];
-  if (route.path === "/") tags.push(jsonLd(route));
+  if (route.path === "/") tags.push(websiteJsonLd(), jsonLd(route));
   return tags;
 }
 
