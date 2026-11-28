@@ -62,11 +62,17 @@ describe("seo pages", () => {
     expect(html).toContain(`<meta property="og:title" content="${routes[1]!.title}" />`);
   });
 
-  test("JSON-LD is only on the home page", () => {
+  test("WebSite JSON-LD is on every page", () => {
+    for (const route of routes) {
+      expect(pageHtml(base, route)).toContain('"@type":"WebSite","name":"Lusia"');
+    }
+  });
+
+  test("SoftwareApplication JSON-LD is only on the home page", () => {
     const [home, ...others] = routes;
-    expect(pageHtml(base, home!)).toContain('<script type="application/ld+json">');
+    expect(pageHtml(base, home!)).toContain('"@type":"SoftwareApplication"');
     for (const route of others) {
-      expect(pageHtml(base, route)).not.toContain("application/ld+json");
+      expect(pageHtml(base, route)).not.toContain("SoftwareApplication");
     }
   });
 
