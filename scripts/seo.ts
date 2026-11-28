@@ -99,7 +99,8 @@ function headTags(route: Route): string[] {
     `<meta name="twitter:title" content="${esc(route.title)}" />`,
     `<meta name="twitter:description" content="${esc(route.description)}" />`,
   ];
-  if (route.path === "/") tags.push(websiteJsonLd(), jsonLd(route));
+  tags.push(websiteJsonLd());
+  if (route.path === "/") tags.push(jsonLd(route));
   return tags;
 }
 
