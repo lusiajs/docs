@@ -56,6 +56,23 @@ describe("lusia Prism grammar", () => {
     expect(hasPiece(list, "component-name", "ELSE")).toBe(false);
   });
 
+  test("TRY and CATCH are flow tags, and CATCH has no closing tag", () => {
+    const list = tokenize(`<TRY>\n  <Chart />\n<CATCH as={error}>\n  <p>{error.message}</p>\n</TRY>`);
+    expect(hasPiece(list, "flow-name", "TRY")).toBe(true);
+    expect(hasPiece(list, "flow-name", "CATCH")).toBe(true);
+    expect(hasPiece(list, "component-name", "CATCH")).toBe(false);
+    expect(hasPiece(list, "tag", "p")).toBe(true);
+  });
+
+  test("an img with FALLBACK and CATCH inside it", () => {
+    const list = tokenize(
+      `<img src={url} alt="Cat">\n  <FALLBACK>\n    <Spinner />\n  </FALLBACK>\n  <CATCH>\n    <p>Image not found</p>\n</img>`,
+    );
+    expect(hasPiece(list, "flow-name", "FALLBACK")).toBe(true);
+    expect(hasPiece(list, "flow-name", "CATCH")).toBe(true);
+    expect(hasPiece(list, "tag", "img")).toBe(true);
+  });
+
   test("NO_LAZY and NO_SSR markers are flow tags", () => {
     const list = tokenize(`<NO_LAZY />\n<NO_SSR />\n<FALLBACK>\n  <p>Wait</p>\n</FALLBACK>`);
     expect(hasPiece(list, "flow-name", "NO_LAZY")).toBe(true);
