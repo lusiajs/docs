@@ -1,0 +1,31 @@
+<script>
+  import { SCOPE, setConfig } from "lusiajs";
+
+  // SCOPE.TREE reaches the children of this component. The markup given to CONTENT keeps its own scope.
+  setConfig(
+    {
+      animate: {
+        attach: { animateSpace: true },
+        detach: { animateSpace: true },
+      },
+    },
+    SCOPE.TREE,
+  );
+</script>
+
+<div class="slot-frame">
+  <p>This frame sets animateSpace. The list in its CONTENT does not.</p>
+  <CONTENT />
+</div>
+
+<style>
+  .slot-frame {
+    display: grid;
+    gap: 0.6rem;
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+  }
+</style>

@@ -136,6 +136,11 @@ import ConfigScoped from "./demos/config/ConfigScoped.lusia";
 import configScopedSource from "./demos/config/ConfigScoped.lusia?raw";
 import ConfigTree from "./demos/config/ConfigTree.lusia";
 import configTreeSource from "./demos/config/ConfigTree.lusia?raw";
+import ConfigSlot from "./demos/config/ConfigSlot.lusia";
+import configSlotSource from "./demos/config/ConfigSlot.lusia?raw";
+import SlotFrameSource from "./demos/config/SlotFrame.lusia?raw";
+import ConfigPrefetch from "./demos/config/ConfigPrefetch.lusia";
+import configPrefetchSource from "./demos/config/ConfigPrefetch.lusia?raw";
 import TaskList from "./demos/config/TaskList.lusia";
 import taskListSource from "./demos/config/TaskList.lusia?raw";
 import EachDemo from "./demos/flow/EachDemo.lusia";
@@ -259,6 +264,7 @@ export interface CatalogEntry {
   demos?: Demo[];
   table?: CatalogTable;
   precedence?: CatalogTable;
+  where?: CatalogTable;
   files?: SourceFile[];
 }
 
@@ -2004,6 +2010,16 @@ export const catalog: Record<string, CatalogEntry> = {
   },
   "set-config": {
     icon: "tune",
+    table: {
+      head: ["Where", "Call", "What it does"],
+      rows: [
+        [
+          "Home page, feature list",
+          "setConfig with SCOPE.TREE",
+          "Turns on animateSpace for each feature demo",
+        ],
+      ],
+    },
     demos: [
       {
         id: "config-tree",
@@ -2038,24 +2054,57 @@ export const catalog: Record<string, CatalogEntry> = {
           },
         ],
       },
+      {
+        id: "config-slot",
+        title: "Slot content",
+        caption:
+          "The frame sets the value for its tree, but the list is written in this component. It keeps this component's scope, so it does not slide.",
+        components: [ConfigSlot],
+        sources: [
+          {
+            path: "src/demos/config/ConfigSlot.lusia",
+            text: configSlotSource,
+          },
+          {
+            path: "src/demos/config/SlotFrame.lusia",
+            text: SlotFrameSource,
+          },
+        ],
+      },
+      {
+        id: "config-prefetch",
+        title: "Lazy prefetch",
+        caption:
+          "lazy.prefetch is set to view with SCOPE.TREE. The chart downloads when it nears the screen, before the button is pressed.",
+        components: [ConfigPrefetch],
+        sources: [
+          {
+            path: "src/demos/config/ConfigPrefetch.lusia",
+            text: configPrefetchSource,
+          },
+        ],
+      },
     ],
   },
   scope: {
     icon: "layers",
     table: {
-      head: ["Value", "Reaches", "Call it in"],
+      head: ["Value", "Reaches"],
       rows: [
+        ["SCOPE.SCOPED", "This component's own markup, with its IF and EACH blocks"],
+        ["SCOPE.TREE", "This component and every component inside it. The default"],
+        ["SCOPE.GLOBAL", "The whole app, until the page ends"],
+      ],
+    },
+    where: {
+      head: ["Call it in", "Use with", "Note"],
+      rows: [
+        ["Top of the script", "SCOPE.SCOPED, SCOPE.TREE", "Runs with the component's own script."],
         [
-          "SCOPE.SCOPED",
-          "This component's own markup, with its IF and EACH blocks",
-          "Top of the script",
+          "onAttach, onDetach or a function",
+          "SCOPE.GLOBAL",
+          "Not at the top of a script.",
         ],
-        [
-          "SCOPE.TREE",
-          "This component and every component inside it. The default",
-          "Top of the script",
-        ],
-        ["SCOPE.GLOBAL", "The whole app, until the page ends", "onAttach, onDetach or a function"],
       ],
     },
   },

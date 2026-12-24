@@ -1,0 +1,34 @@
+<script>
+  import { SCOPE, setConfig, variable } from "lusiajs";
+  import Chart from "../components/LazyChart.lusia";
+
+  // With view, the chart downloads when it nears the screen, not when the page loads.
+  setConfig({ lazy: { prefetch: "view" } }, SCOPE.TREE);
+
+  const shown = variable(false);
+
+  function toggle() {
+    shown.value = !shown.value;
+  }
+</script>
+
+<div class="config-prefetch">
+  <button onclick={toggle} type="button">Toggle chart</button>
+  <IF {shown}>
+    <Chart />
+  </IF>
+</div>
+
+<style>
+  @use "../../styles/demo" as demo;
+
+  .config-prefetch {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--fg);
+  }
+
+  button {
+    @include demo.button;
+  }
+</style>
