@@ -1,0 +1,99 @@
+<script>
+  import { ON, EASE, EDGE } from "lusiajs";
+
+  // Opacity and blur do not move the box, so the progress stays exact.
+  const fadeIn = {
+    0: { opacity: 0, filter: "blur(10px)" },
+    1: [EASE.STYLE.LINEAR, EASE.OUT, { opacity: 1, filter: "blur(0px)" }],
+  };
+
+  // Wrong: no on. The default is ON.ATTACH, so the card plays once and skips the scroll.
+  const withoutOn = { play: fadeIn };
+  const withOn = { play: fadeIn, on: ON.SCROLL };
+
+  // Wrong: start and end are swapped, so the card plays backward as the page goes down.
+  const swapped = {
+    play: fadeIn,
+    on: ON.SCROLL,
+    options: {
+      start: [EDGE.BOTTOM, EDGE.TOP],
+      end: [EDGE.TOP, EDGE.BOTTOM],
+    },
+  };
+  const right = { play: fadeIn, on: ON.SCROLL };
+</script>
+
+<div class="scroll-demo">
+  <div class="pair">
+    <div class="case">
+      <p class="label">Wrong: no on</p>
+      <div class="space">
+        <div class="card wrong" animate={withoutOn}>Plays once</div>
+      </div>
+    </div>
+    <div class="case">
+      <p class="label">Right: on: ON.SCROLL</p>
+      <div class="space">
+        <div class="card right" animate={withOn}>Follows scroll</div>
+      </div>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="case">
+      <p class="label">Wrong: start and end swapped</p>
+      <div class="space">
+        <div class="card wrong" animate={swapped}>Plays backward</div>
+      </div>
+    </div>
+    <div class="case">
+      <p class="label">Right: the default start and end</p>
+      <div class="space">
+        <div class="card right" animate={right}>Plays forward</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .scroll-demo {
+    color: var(--fg);
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .label {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 600px) {
+    .pair {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .space {
+    height: 150vh;
+    display: grid;
+    align-items: center;
+  }
+
+  .card {
+    width: fit-content;
+    padding: 1rem;
+    border-radius: 12px;
+    color: #fff;
+  }
+
+  .wrong {
+    background: #b91c1c;
+  }
+
+  .right {
+    background: #2563eb;
+  }
+</style>

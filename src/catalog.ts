@@ -203,6 +203,10 @@ import ScrollEffects from "./demos/motion/ScrollEffects.lusia";
 import scrollEffectsSource from "./demos/motion/ScrollEffects.lusia?raw";
 import ScrollLines from "./demos/motion/ScrollLines.lusia";
 import scrollLinesSource from "./demos/motion/ScrollLines.lusia?raw";
+import ScrollDefault from "./demos/motion/ScrollDefault.lusia";
+import scrollDefaultSource from "./demos/motion/ScrollDefault.lusia?raw";
+import ScrollMistakes from "./demos/motion/ScrollMistakes.lusia";
+import scrollMistakesSource from "./demos/motion/ScrollMistakes.lusia?raw";
 import ScrollPartFollow from "./demos/motion/ScrollPartFollow.lusia";
 import scrollPartFollowSource from "./demos/motion/ScrollPartFollow.lusia?raw";
 import ScrollPresets from "./demos/motion/ScrollPresets.lusia";
@@ -1501,6 +1505,21 @@ export const catalog: Record<string, CatalogEntry> = {
             text: scrollLinesSource,
           },
         ],
+      },
+      {
+        id: "scroll-reverse",
+        title: "Plays back on scroll up",
+        caption: "Scroll down and the card fades in. Scroll back up and it plays in reverse.",
+        components: [ScrollDefault],
+        sources: [{ path: "src/demos/motion/ScrollDefault.lusia", text: scrollDefaultSource }],
+      },
+      {
+        id: "scroll-mistakes",
+        title: "Common mistakes",
+        caption:
+          "Each wrong setup sits beside the right one. Scroll through both rows to compare them.",
+        components: [ScrollMistakes],
+        sources: [{ path: "src/demos/motion/ScrollMistakes.lusia", text: scrollMistakesSource }],
       },
     ],
   },
