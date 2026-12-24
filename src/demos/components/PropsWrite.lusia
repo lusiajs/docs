@@ -1,0 +1,34 @@
+<script>
+  import { variable } from "lusiajs";
+  import PropsStepper from "./PropsStepper.lusia";
+
+  const total = variable(0);
+
+  function reset() {
+    total.value = 0;
+  }
+</script>
+
+<div class="props-write-demo">
+  <PropsStepper bind-count={total} />
+  <p>The parent reads: {total}</p>
+  <button onclick={reset} type="button">Reset</button>
+</div>
+
+<style>
+  @use "../../styles/demo" as demo;
+
+  .props-write-demo {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+
+    button {
+      @include demo.button;
+    }
+  }
+</style>

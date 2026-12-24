@@ -123,6 +123,12 @@ import LazyDemo from "./demos/components/LazyDemo.lusia";
 import lazyDemoSource from "./demos/components/LazyDemo.lusia?raw";
 import Props from "./demos/components/Props.lusia";
 import propsSource from "./demos/components/Props.lusia?raw";
+import PropsObject from "./demos/components/PropsObject.lusia";
+import propsObjectSource from "./demos/components/PropsObject.lusia?raw";
+import propsTagSource from "./demos/components/PropsTag.lusia?raw";
+import PropsWrite from "./demos/components/PropsWrite.lusia";
+import propsWriteSource from "./demos/components/PropsWrite.lusia?raw";
+import propsStepperSource from "./demos/components/PropsStepper.lusia?raw";
 import badgeSource from "./demos/components/badge.lusia?raw";
 import ConfigGlobal from "./demos/config/ConfigGlobal.lusia";
 import configGlobalSource from "./demos/config/ConfigGlobal.lusia?raw";
@@ -601,6 +607,52 @@ export const catalog: Record<string, CatalogEntry> = {
           {
             path: "src/demos/components/badge.lusia",
             text: badgeSource,
+          },
+        ],
+      },
+    ],
+  },
+  "props-guide": {
+    icon: "input",
+    table: {
+      head: ["Form", "How a prop is read", "Use it when"],
+      rows: [
+        ["const { tone } = props(class {...})", "By name: {tone}", "You want short names in the script."],
+        ["const chip = props(class {...})", "Through the object: chip.tone", "You want all the props on one object."],
+      ],
+    },
+    demos: [
+      {
+        id: "props-object",
+        title: "Object form and choices",
+        caption:
+          "chip.text and chip.tone read the props. The tone is a literal union, so the linter warns about a static tone outside it.",
+        components: [PropsObject],
+        sources: [
+          {
+            path: "src/demos/components/PropsObject.lusia",
+            text: propsObjectSource,
+          },
+          {
+            path: "src/demos/components/PropsTag.lusia",
+            text: propsTagSource,
+          },
+        ],
+      },
+      {
+        id: "props-write",
+        title: "Write back",
+        caption:
+          "The child writes count with an assignment. bind-count links it to the parent's variable.",
+        components: [PropsWrite],
+        sources: [
+          {
+            path: "src/demos/components/PropsWrite.lusia",
+            text: propsWriteSource,
+          },
+          {
+            path: "src/demos/components/PropsStepper.lusia",
+            text: propsStepperSource,
           },
         ],
       },

@@ -1,0 +1,21 @@
+<script>
+  import { props } from "lusiajs";
+
+  const { count } = props(class {
+    count = 0;
+  });
+
+  function addOne() {
+    count = count + 1;
+  }
+</script>
+
+<button onclick={addOne} type="button">Add one: {count}</button>
+
+<style>
+  @use "../../styles/demo" as demo;
+
+  button {
+    @include demo.button;
+  }
+</style>
