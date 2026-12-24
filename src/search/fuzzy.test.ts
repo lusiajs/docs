@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { field, matchToken, mergeRanges, toParts } from "./fuzzy.ts";
+import { field, matchToken, mergeRanges, toParts, withinOneEdit } from "./fuzzy.ts";
 
 describe("matchToken", () => {
   test("scores an exact match highest, then a prefix, a word start and a substring", () => {
@@ -58,5 +58,39 @@ describe("mergeRanges and toParts", () => {
 
   test("returns one plain part with no ranges", () => {
     expect(toParts("abc", [])).toEqual([{ text: "abc", hit: false }]);
+  });
+});
+
+describe("typo tolerance", () => {
+  test("one wrong letter matches a word of 4 or more letters", () => {
+    const hit = matchToken(field("settings"), "settinxs");
+    expect(hit?.ranges).toEqual([[0, 8]]);
+  });
+
+  test("one swapped letter matches", () => {
+    expect(matchToken(field("settings"), "settnigs")).toBeDefined();
+  });
+
+  test("one extra letter matches", () => {
+    expect(matchToken(field("settings"), "settingss")).toBeDefined();
+  });
+
+  test("a token under 4 letters gets no typo match", () => {
+    expect(matchToken(field("cat"), "cxt")).toBeUndefined();
+  });
+
+  test("a typo match scores below every other kind of match", () => {
+    const typo = matchToken(field("settings"), "settinxs")!;
+    const fuzzy = matchToken(field("s-e-t-t-i-n-g-s"), "settings")!;
+    expect(typo.score).toBeGreaterThan(0);
+    expect(typo.score).toBeLessThan(fuzzy.score);
+  });
+
+  test("one edit means a wrong, missing, extra or swapped letter", () => {
+    expect(withinOneEdit("varable", "variable")).toBe(true);
+    expect(withinOneEdit("vairable", "variable")).toBe(true);
+    expect(withinOneEdit("vqriable", "variable")).toBe(true);
+    expect(withinOneEdit("vraiable", "variable")).toBe(true);
+    expect(withinOneEdit("vaxxiable", "variable")).toBe(false);
   });
 });

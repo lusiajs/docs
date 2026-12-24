@@ -18,17 +18,50 @@ export interface Part {
 
 const SUBSEQUENCE_BASE = 20;
 const SUBSEQUENCE_MAX_SPAN = 3;
+// Below every other kind: a substring scores 50 or more, a letter match at least 1.
+const TYPO_SCORE = 0.5;
+const TYPO_MIN_LENGTH = 4;
+const WORD = /[a-z0-9]+/g;
 
 export function field(text: string): Field {
   return { text, lower: text.toLowerCase() };
 }
 
 // Best match of one query token in a field. Exact and prefix matches score highest, then word starts,
-// then plain substrings, then letters found in order (fuzzy).
+// then plain substrings, then letters found in order (fuzzy), then a word with one typo.
 export function matchToken(target: Field, token: string): Hit | undefined {
   const at = target.lower.indexOf(token);
   if (at >= 0) return substringHit(target.lower, token, at);
-  return subsequenceHit(target.lower, token);
+  return subsequenceHit(target.lower, token) ?? typoHit(target.lower, token);
+}
+
+// A word that differs from the token by one letter. Only for tokens of 4 letters or more.
+function typoHit(lower: string, token: string): Hit | undefined {
+  if (token.length < TYPO_MIN_LENGTH) return undefined;
+  for (const word of lower.matchAll(WORD)) {
+    if (withinOneEdit(word[0], token)) {
+      return { score: TYPO_SCORE, ranges: [[word.index, word.index + word[0].length]] };
+    }
+  }
+  return undefined;
+}
+
+// True when `a` and `b` differ by one wrong, missing, extra or swapped letter.
+export function withinOneEdit(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let at = 0;
+  while (at < a.length && at < b.length && a[at] === b[at]) at++;
+  const restA = a.slice(at);
+  const restB = b.slice(at);
+  if (a.length === b.length) {
+    return restA.slice(1) === restB.slice(1) || isSwap(restA, restB);
+  }
+  if (a.length > b.length) return restA.slice(1) === restB;
+  return restA === restB.slice(1);
+}
+
+function isSwap(a: string, b: string): boolean {
+  return a[0] === b[1] && a[1] === b[0] && a.slice(2) === b.slice(2);
 }
 
 function substringHit(lower: string, token: string, at: number): Hit {
