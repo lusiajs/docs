@@ -2,7 +2,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { BunFile } from "bun";
 import type { Browser, Page } from "playwright";
@@ -43,10 +43,16 @@ async function findFile(out: string, path: string): Promise<BunFile | null> {
   return null;
 }
 
+async function pageShell(out: string, path: string): Promise<BunFile | null> {
+  if (extname(path) !== "") return null;
+  return findFile(out, "index.html");
+}
+
 function serveFolder(out: string): Server {
   return createServer(async (request, response) => {
     const path = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
-    const file = await findFile(out, path);
+    // A page address with no file gets the app shell, as GitHub Pages serves it with 404.html.
+    const file = (await findFile(out, path)) ?? (await pageShell(out, path));
     if (!file) {
       response.statusCode = 404;
       response.end();
@@ -57,19 +63,11 @@ function serveFolder(out: string): Server {
   });
 }
 
-// Builds the docs site into a temp folder and serves it, as the static site would be served.
-export async function serveSite(routes: string[]): Promise<SiteServer> {
+// Builds the docs site into a temp folder and serves it, as the static site would be served. The pages come from lusia.config.
+export async function serveSite(): Promise<SiteServer> {
   const out = await mkdtemp(join(tmpdir(), "lusia-site-"));
   await runBun(["scripts/playground-runtime.ts"]);
-  await runBun([
-    "node_modules/lusiajs/src/cli/index.ts",
-    "build",
-    SITE,
-    "--outdir",
-    out,
-    "--routes",
-    routes.join(","),
-  ]);
+  await runBun(["node_modules/lusiajs/src/cli/index.ts", "build", SITE, "--outdir", out]);
   const server = serveFolder(out);
   await new Promise<void>((resolve) => server.listen(0, "localhost", resolve));
   const address = server.address() as AddressInfo;

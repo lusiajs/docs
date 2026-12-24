@@ -1,0 +1,31 @@
+<script>
+  import { props } from "lusiajs";
+
+  const chip = props(class {
+    text = "";
+    tone: "info" | "warn" = "info";
+  });
+</script>
+
+<span class="props-tag {chip.tone}">{chip.text}</span>
+
+<style>
+  @use "../../styles/theme" as theme;
+
+  .props-tag {
+    display: inline-block;
+    padding: 0 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+
+    &.info {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    &.warn {
+      border-color: theme.$accent;
+      color: theme.$accent;
+    }
+  }
+</style>

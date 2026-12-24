@@ -1,0 +1,35 @@
+<script>
+  import { variable } from "lusiajs";
+  import PropsTag from "./PropsTag.lusia";
+
+  const warn = variable(false);
+  const tone = variable.compute(() => (warn.value ? "warn" : "info"));
+
+  function toggleTone() {
+    warn.value = !warn.value;
+  }
+</script>
+
+<div class="props-object-demo">
+  <button onclick={toggleTone} type="button">Toggle tone</button>
+  <p>Passed tone, read as an object: <PropsTag text="Saved" tone={tone} /></p>
+  <p>The parent reads the tone: {tone}</p>
+</div>
+
+<style>
+  @use "../../styles/demo" as demo;
+
+  .props-object-demo {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+
+    button {
+      @include demo.button;
+    }
+  }
+</style>

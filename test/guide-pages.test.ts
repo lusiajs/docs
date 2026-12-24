@@ -19,6 +19,10 @@ describe("Guide page samples", () => {
     expectBuilds(exampleOf("lusia-intro"));
   });
 
+  test("the Props in full sample is a whole component", () => {
+    expectBuilds(exampleOf("props-guide"));
+  });
+
   test("the Lifecycle sample compiles inside a component", () => {
     expectBuilds(`${exampleOf("lifecycle")}\n\n<p>Sample</p>`);
   });

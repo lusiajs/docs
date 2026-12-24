@@ -8,10 +8,13 @@
   import { guideGroups, orderedEntries } from "../render.ts";
   import { animateSpacePageId, startProjectId } from "../guide-pages.ts";
   import { learnOf } from "../guide-learn.ts";
+  import { guideCrumbs } from "../crumbs.ts";
+  import type { PlacedGroup } from "../guide-placement.ts";
   import AnimateSpace from "./AnimateSpace.lusia";
   import CodeBlock from "./CodeBlock.lusia";
   import CodePanel from "./CodePanel.lusia";
   import CopyForLlm from "./CopyForLlm.lusia";
+  import Crumbs from "./Crumbs.lusia";
   import DemoRow from "./DemoRow.lusia";
   import DocTable from "./DocTable.lusia";
   import RichText from "./RichText.lusia";
@@ -36,18 +39,20 @@
     1: { backgroundColor: "var(--lavender-soft)" },
   };
 
-  function sectionOf(entry: ApiEntry) {
+  function sectionOf(entry: ApiEntry, groupLabel: string, groupFirstId: string) {
     const flash = headingFlash(entry.id);
     return {
       entry,
       demos: catalog[entry.id]?.demos ?? [],
       table: catalog[entry.id]?.table ?? null,
       precedence: catalog[entry.id]?.precedence ?? null,
+      where: catalog[entry.id]?.where ?? null,
       files: catalog[entry.id]?.files ?? [],
       intro: entry.id === startProjectId,
       detail: entry.id === animateSpacePageId,
       subtitle: tokenize(entry.summary, keywordIndex, entry.id),
       learn: learnOf(entry.id),
+      crumbs: guideCrumbs(groupLabel, groupFirstId, entry.name),
       bullets: entry.bullets.map((text) =>
         tokenize(text, keywordIndex, entry.id),
       ),
@@ -61,16 +66,21 @@
   }
 
   // Groups, then their blocks, then the sections: the same order as the sidebar.
-  const groups = guideGroups.map((group) => ({
-    label: group.label,
-    intro: group.intro,
-    color: group.color,
-    blocks: group.blocks.map((block) => ({
-      id: block.id,
-      label: block.label,
-      sections: block.entries.map(sectionOf),
-    })),
-  }));
+  const groups = guideGroups.map(groupOf);
+
+  function groupOf(group: PlacedGroup) {
+    const firstId = group.blocks[0]?.entries[0]?.id ?? "";
+    return {
+      label: group.label,
+      intro: group.intro,
+      color: group.color,
+      blocks: group.blocks.map((block) => ({
+        id: block.id,
+        label: block.label,
+        sections: block.entries.map((entry) => sectionOf(entry, group.label, firstId)),
+      })),
+    };
+  }
 
   function languageOf(entry: ApiEntry): string {
     return entry.kind === "function" ? "typescript" : "lusia";
@@ -92,6 +102,7 @@
         id={section.entry.id}
         animate={sectionMotion}
       >
+        <Crumbs items={section.crumbs} />
         <div class="doc-head">
           <h2 class="doc-title" animate={section.flashMotion}>
             <code class="doc-name">{section.entry.name}</code>
@@ -125,6 +136,9 @@
         </IF>
         <IF {section.precedence}>
           <DocTable head={section.precedence.head} rows={section.precedence.rows} />
+        </IF>
+        <IF {section.where}>
+          <DocTable head={section.where.head} rows={section.where.rows} />
         </IF>
         <IF {section.files.length > 0}>
           <CodePanel sources={section.files} />

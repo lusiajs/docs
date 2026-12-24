@@ -82,6 +82,7 @@ export const guidePlan: GuideGroup[] = [
       "components-overview",
       "component-tag",
       "props",
+      "props-guide",
       "content",
       "lifecycle",
       "attach",

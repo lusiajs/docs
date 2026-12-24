@@ -1,0 +1,8 @@
+<script>
+  import SlotFrame from "./SlotFrame.lusia";
+  import TaskList from "./TaskList.lusia";
+</script>
+
+<SlotFrame>
+  <TaskList />
+</SlotFrame>

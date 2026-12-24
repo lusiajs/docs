@@ -1,0 +1,33 @@
+@use "theme" as *;
+
+// The breadcrumb above a Guide section and a Reference card. Each step is a .crumb.
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+
+  .crumb + .crumb::before {
+    content: "/";
+    margin-right: 0.4rem;
+  }
+
+  .crumb-link {
+    color: var(--link);
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .crumb-code {
+    color: var(--fg);
+    font-family: $font-mono;
+  }
+}

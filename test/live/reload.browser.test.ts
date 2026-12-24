@@ -21,7 +21,7 @@ const suite = browser ? describe : describe.skip;
 let site: SiteServer | undefined;
 
 beforeAll(async () => {
-  if (browser) site = await serveSite(["/guide"]);
+  if (browser) site = await serveSite();
 }, BUILD_TIMEOUT_MS);
 
 afterAll(async () => {
