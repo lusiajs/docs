@@ -53,4 +53,48 @@ describe("rootNames", () => {
     const alone = [{ name: "src/Folder.lusia", code: `import Folder from "./Folder.lusia";` }];
     expect(rootNames(alone)).toEqual(["src/Folder.lusia"]);
   });
+
+  test("a mutual import cycle gets one root", () => {
+    const files = [
+      { name: "src/A.lusia", code: `import B from "./B.lusia";` },
+      { name: "src/B.lusia", code: `import A from "./A.lusia";` },
+    ];
+    expect(rootNames(files)).toEqual(["src/A.lusia"]);
+  });
+
+  test("a cycle that an app imports is reached from the app", () => {
+    const files = [
+      { name: "App.lusia", code: `import A from "./A.lusia";` },
+      { name: "A.lusia", code: `import B from "./B.lusia";` },
+      { name: "B.lusia", code: `import A from "./A.lusia";` },
+    ];
+    expect(rootNames(files)).toEqual(["App.lusia"]);
+  });
+
+  test("a separate cycle gets its own root, beside the app", () => {
+    const files = [
+      { name: "App.lusia", code: "" },
+      { name: "C.lusia", code: `import D from "./D.lusia";` },
+      { name: "D.lusia", code: `import C from "./C.lusia";` },
+    ];
+    expect(rootNames(files)).toEqual(["App.lusia", "C.lusia"]);
+  });
+
+  test("a self-import does not hide a file from the cycle rule", () => {
+    const files = [
+      { name: "Self.lusia", code: `import Self from "./Self.lusia";` },
+      { name: "A.lusia", code: `import B from "./B.lusia";` },
+      { name: "B.lusia", code: `import A from "./A.lusia";` },
+    ];
+    expect(rootNames(files)).toEqual(["Self.lusia", "A.lusia"]);
+  });
+
+  test("a file reached only through a .ts file is reached", () => {
+    const files = [
+      { name: "App.lusia", code: `import util from "./util.ts";` },
+      { name: "util.ts", code: `import Card from "./Card.lusia";` },
+      { name: "Card.lusia", code: "" },
+    ];
+    expect(rootNames(files)).toEqual(["App.lusia"]);
+  });
 });
