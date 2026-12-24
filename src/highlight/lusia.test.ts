@@ -65,7 +65,7 @@ describe("lusia Prism grammar", () => {
   });
 
   test("the component tags are flow tags, and use has its own color", () => {
-    const names = ["CONTENT_PART", "COMPONENT", "PORTAL"];
+    const names = ["CONTENT_PART", "COMPONENT", "PORTAL", "EMBED"];
     for (const name of names) {
       const list = tokenize(`<${name} id="a">x</${name}>`);
       expect(hasPiece(list, "flow-name", name)).toBe(true);
