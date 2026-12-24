@@ -2069,6 +2069,10 @@ export const catalog: Record<string, CatalogEntry> = {
             path: "src/demos/config/SlotFrame.lusia",
             text: SlotFrameSource,
           },
+          {
+            path: "src/demos/config/TaskList.lusia",
+            text: taskListSource,
+          },
         ],
       },
       {
@@ -2081,6 +2085,10 @@ export const catalog: Record<string, CatalogEntry> = {
           {
             path: "src/demos/config/ConfigPrefetch.lusia",
             text: configPrefetchSource,
+          },
+          {
+            path: "src/demos/components/LazyChart.lusia",
+            text: lazyChartSource,
           },
         ],
       },
