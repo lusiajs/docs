@@ -54,6 +54,12 @@ async function opacityOf(card: Locator): Promise<number> {
   return card.evaluate((el) => Number(getComputedStyle(el).opacity));
 }
 
+// A card with no `on` plays by time, so it needs a moment to end.
+async function waitUntilShown(card: Locator): Promise<void> {
+  const deadline = Date.now() + 5_000;
+  while ((await opacityOf(card)) <= 0.95 && Date.now() < deadline) await Bun.sleep(50);
+}
+
 suite("SCROLL demos on the Guide", () => {
   test(
     "a card plays back as the page scrolls up",
@@ -94,6 +100,7 @@ suite("SCROLL demos on the Guide", () => {
       const right = block.locator(".card.right").first();
 
       await scrollCardTo(page, right, 0);
+      await waitUntilShown(wrong);
       expect(await opacityOf(right)).toBeLessThan(0.05);
       expect(await opacityOf(wrong)).toBeGreaterThan(0.95);
 
