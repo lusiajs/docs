@@ -114,13 +114,6 @@ describe("lusia Prism grammar", () => {
     expect(hasPiece(list, "tag", "img")).toBe(true);
   });
 
-  test("NO_LAZY and NO_SSR markers are flow tags", () => {
-    const list = tokenize(`<NO_LAZY />\n<NO_SSR />\n<FALLBACK>\n  <p>Wait</p>\n</FALLBACK>`);
-    expect(hasPiece(list, "flow-name", "NO_LAZY")).toBe(true);
-    expect(hasPiece(list, "flow-name", "NO_SSR")).toBe(true);
-    expect(hasPiece(list, "component-name", "NO_SSR")).toBe(false);
-  });
-
   test("a top-level head block is HTML, with expressions in its title", () => {
     const list = tokenize(`<head>\n  <title>{title}</title>\n</head>`);
     expect(hasPiece(list, "tag", "head")).toBe(true);

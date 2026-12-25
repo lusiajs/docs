@@ -13,6 +13,7 @@ const GROUP_ORDER: ApiGroup[] = [
   "styling",
   "motion",
   "routing",
+  "testing",
 ];
 
 const MOTION_SUBGROUP_ORDER = [

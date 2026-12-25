@@ -19,6 +19,7 @@ export const GROUP_ORDER: ApiGroup[] = [
   "styling",
   "motion",
   "routing",
+  "testing",
 ];
 
 export const GROUP_TITLES: Record<ApiGroup, string> = {
@@ -30,6 +31,7 @@ export const GROUP_TITLES: Record<ApiGroup, string> = {
   styling: "Styling",
   motion: "Motion",
   routing: "Routing",
+  testing: "Testing",
 };
 
 export function entriesOfKind(entries: ApiEntry[], kind: ApiKind): ApiEntry[] {

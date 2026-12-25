@@ -1,8 +1,8 @@
-<NO_SSR />
+<OPTIONS ssr={false} />
 
-<FALLBACK>
+<LOADING>
   <p class="placeholder">Placeholder: the build leaves this component out.</p>
-</FALLBACK>
+</LOADING>
 
 <div class="no-ssr-demo">
   <p>This part is drawn by the browser after the page loads.</p>

@@ -72,9 +72,9 @@ describe("markup completions", () => {
     expect(labelsOf(items)).toEqual(expect.arrayContaining(["Badge", "IF", "ELSEIF", "EACH"]));
   });
 
-  test("inside an EACH tag, offers as, index and key", () => {
+  test("inside an EACH tag, offers as, index, key and lazy", () => {
     const items = completeAt(`<script>\n</script>\n<EACH {list} |>`);
-    expect(labelsOf(items)).toEqual(["as", "index", "key"]);
+    expect(labelsOf(items)).toEqual(["as", "index", "key", "lazy"]);
   });
 
   test("on a plain tag, offers animate, the events and bind-element", () => {

@@ -3,7 +3,7 @@ import Prism from "./prism.ts";
 // Prism grammars are plain nested objects, so they are read through one loose type.
 const grammars = Prism.languages as Record<string, any>;
 
-const FLOW_TAGS = "IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|PORTAL|CONTENT_AT|CONTENT|HTML|FALLBACK|LOADING|RENDER|NO_LAZY|NO_SSR|OPTIONS";
+const FLOW_TAGS = "IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|PORTAL|CONTENT_AT|CONTENT|HTML|FALLBACK|LOADING|RENDER|OPTIONS";
 
 // A tag runs to its `>`. A `{...}` inside it may hold one level of nested braces.
 const TAG_BODY = String.raw`(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*`;

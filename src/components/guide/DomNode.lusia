@@ -1,4 +1,4 @@
-<NO_LAZY />
+<OPTIONS lazy={false} />
 
 <script>
   import { PRESET, ON, variable, props } from "lusiajs";

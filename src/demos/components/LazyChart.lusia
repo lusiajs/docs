@@ -4,9 +4,9 @@
   const bars = variable([40, 70, 55, 90]);
 </script>
 
-<FALLBACK>
+<LOADING>
   <p class="loading-text">Loading the chart...</p>
-</FALLBACK>
+</LOADING>
 
 <div class="lazy-chart">
   <p>Loaded in its own chunk.</p>

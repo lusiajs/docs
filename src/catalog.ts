@@ -668,13 +668,13 @@ export const catalog: Record<string, CatalogEntry> = {
       },
     ],
   },
-  fallback: {
+  loading: {
     icon: "hourglass_top",
     demos: [
       {
         id: "lazy-chart",
         title: "Lazy component",
-        caption: "The chart loads the first time it is shown. Its FALLBACK shows until it arrives.",
+        caption: "The chart loads the first time it is shown. Its LOADING shows until it arrives.",
         components: [LazyDemo],
         sources: [
           {
@@ -918,14 +918,25 @@ export const catalog: Record<string, CatalogEntry> = {
       },
     ],
   },
-  nossr: {
-    icon: "cloud_off",
+  options: {
+    icon: "tune",
     demos: [
+      {
+        id: "nolazy-badge",
+        title: "Badge",
+        caption:
+          "lazy={false} keeps the badge in the page that imports it. It is never loaded later on its own.",
+        components: [NolazyDemo],
+        sources: [
+          { path: "src/demos/components/NolazyDemo.lusia", text: nolazyDemoSource },
+          { path: "src/demos/components/NolazyBadge.lusia", text: nolazyBadgeSource },
+        ],
+      },
       {
         id: "nossr-placeholder",
         title: "Skipped at build time",
         caption:
-          "NO_SSR leaves the component out of the page built on the server. Its FALLBACK is the placeholder shown in its place.",
+          "ssr={false} leaves the component out of the page built on the server. Its LOADING is the placeholder shown in its place.",
         components: [NoSsrDemo],
         sources: [{ path: "src/demos/components/NoSsrDemo.lusia", text: noSsrDemoSource }],
       },
@@ -978,22 +989,6 @@ export const catalog: Record<string, CatalogEntry> = {
       ],
     },
     files: [{ path: "lusia.config.ts", text: routesConfigSource }],
-  },
-  nolazy: {
-    icon: "push_pin",
-    demos: [
-      {
-        id: "nolazy-badge",
-        title: "Badge",
-        caption:
-          "NO_LAZY keeps the badge in the page that imports it. It is never loaded later on its own.",
-        components: [NolazyDemo],
-        sources: [
-          { path: "src/demos/components/NolazyDemo.lusia", text: nolazyDemoSource },
-          { path: "src/demos/components/NolazyBadge.lusia", text: nolazyBadgeSource },
-        ],
-      },
-    ],
   },
   "on-attach": {
     icon: "touch_app",
@@ -2222,6 +2217,31 @@ export const catalog: Record<string, CatalogEntry> = {
     ],
   },
   "animate-options": { icon: "more_horiz" },
+  "load-env": { icon: "key" },
+  "variable-update": { icon: "edit" },
+  "variable-set-global": { icon: "public" },
+  "variable-get-global": { icon: "travel_explore" },
+  form: { icon: "assignment" },
+  "keep-focus": { icon: "center_focus_strong" },
+  "each-lazy": { icon: "view_list" },
+  try: { icon: "shield" },
+  catch: { icon: "report" },
+  "img-loading": { icon: "image" },
+  fallback: { icon: "broken_image" },
+  "child-to-parent": { icon: "call_made" },
+  spread: { icon: "open_in_full" },
+  "content-at": { icon: "view_quilt" },
+  render: { icon: "swap_horiz" },
+  portal: { icon: "output" },
+  use: { icon: "extension" },
+  "class-name": { icon: "label" },
+  "style-name": { icon: "format_paint" },
+  "config-loading-page": { icon: "hourglass_empty" },
+  "config-error-page": { icon: "error" },
+  "test-setup": { icon: "build" },
+  "test-render": { icon: "play_circle" },
+  "test-page": { icon: "web" },
+  "test-settle": { icon: "timer" },
   "animate-type": { icon: "movie" },
   "hover-area": {
     icon: "mouse",
