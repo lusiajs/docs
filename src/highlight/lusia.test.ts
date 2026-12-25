@@ -64,6 +64,16 @@ describe("lusia Prism grammar", () => {
     expect(hasPiece(list, "tag", "p")).toBe(true);
   });
 
+  test("the component tags are flow tags, and use has its own color", () => {
+    const names = ["CONTENT_PART", "COMPONENT", "PORTAL"];
+    for (const name of names) {
+      const list = tokenize(`<${name} id="a">x</${name}>`);
+      expect(hasPiece(list, "flow-name", name)).toBe(true);
+      expect(hasPiece(list, "component-name", name)).toBe(false);
+    }
+    expect(hasPiece(tokenize("<input use={focusNow}>"), "animate-attr", "use")).toBe(true);
+  });
+
   test("an img with FALLBACK and CATCH inside it", () => {
     const list = tokenize(
       `<img src={url} alt="Cat">\n  <FALLBACK>\n    <Spinner />\n  </FALLBACK>\n  <CATCH>\n    <p>Image not found</p>\n</img>`,
