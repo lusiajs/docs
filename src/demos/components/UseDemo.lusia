@@ -7,8 +7,8 @@
 </script>
 
 <div class="use-demo">
-  <input use={selectOnFocus} value="Lusia">
-  <input use={selectOnFocus} value="Bun">
+  <input use={selectOnFocus} value="Lusia" aria-label="Framework">
+  <input use={selectOnFocus} value="Bun" aria-label="Runtime">
 </div>
 
 <style scoped>
