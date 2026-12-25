@@ -1,0 +1,17 @@
+<div class="fallback-demo">
+  <img src="/missing.jpg" width="64" height="64" alt="">
+    <FALLBACK>
+      <p>The picture is missing</p>
+    </FALLBACK>
+  </img>
+</div>
+
+<style>
+  .fallback-demo {
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+  }
+</style>

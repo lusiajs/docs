@@ -1,0 +1,41 @@
+<script>
+  import { variable } from "lusiajs";
+  import TryPrice from "./TryPrice.lusia";
+
+  const broken = variable(false);
+
+  function breakIt() {
+    broken.value = true;
+  }
+</script>
+
+<div class="catch-demo">
+  <button onclick={breakIt} type="button">Break it</button>
+  <TRY>
+    <TryPrice broken={broken} />
+  <CATCH as={error}>
+    <p class="caught">{error.message}</p>
+  </TRY>
+</div>
+
+<style>
+  @use "../../styles/demo" as demo;
+
+  .catch-demo {
+    display: grid;
+    gap: 0.6rem;
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+
+    button {
+      @include demo.button;
+    }
+
+    .caught {
+      color: var(--muted);
+    }
+  }
+</style>
