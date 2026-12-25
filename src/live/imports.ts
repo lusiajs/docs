@@ -35,16 +35,48 @@ export function linkImports(code: string, fromName: string, names: ReadonlySet<s
   });
 }
 
-/** The .lusia files that no other file imports. A file importing itself does not count. */
-export function rootNames(files: readonly EditorFile[]): string[] {
-  const imported = new Set<string>();
-  for (const file of files) {
-    for (const match of file.code.matchAll(RELATIVE_IMPORT)) {
-      const target = resolveName(file.name, match[3] ?? "");
-      if (target !== file.name) imported.add(target);
-    }
+/** The files that `file` imports by name. A self-import is left out. */
+function importedNames(file: EditorFile): string[] {
+  const names: string[] = [];
+  for (const match of file.code.matchAll(RELATIVE_IMPORT)) {
+    const target = resolveName(file.name, match[3] ?? "");
+    if (target !== file.name) names.push(target);
   }
-  return files
+  return names;
+}
+
+/** Adds `start` and every file it reaches through imports to `reached`. */
+function markReached(
+  start: string,
+  edges: ReadonlyMap<string, readonly string[]>,
+  reached: Set<string>,
+): void {
+  const pending = [start];
+  while (pending.length > 0) {
+    const name = pending.pop() ?? "";
+    if (reached.has(name)) continue;
+    reached.add(name);
+    pending.push(...(edges.get(name) ?? []));
+  }
+}
+
+/**
+ * The files that a live demo mounts. Each .lusia file that nothing imports is a root. Then every
+ * .lusia file that no root reaches becomes a root too, the first in file order, so an import
+ * cycle still has one.
+ */
+export function rootNames(files: readonly EditorFile[]): string[] {
+  const edges = new Map(files.map((file) => [file.name, importedNames(file)]));
+  const imported = new Set([...edges.values()].flat());
+  const roots = files
     .filter((file) => file.name.endsWith(".lusia") && !imported.has(file.name))
     .map((file) => file.name);
+  const reached = new Set<string>();
+  for (const root of roots) markReached(root, edges, reached);
+  for (const file of files) {
+    if (!file.name.endsWith(".lusia") || reached.has(file.name)) continue;
+    roots.push(file.name);
+    markReached(file.name, edges, reached);
+  }
+  return roots;
 }

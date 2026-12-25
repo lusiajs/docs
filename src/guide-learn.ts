@@ -31,6 +31,7 @@ const learnLines: Record<string, string> = {
   "component-tag": "How to import a component file and place it in markup.",
   component: "What a compiled component is, and how attach() uses it.",
   props: "How to pass values into a component.",
+  "props-guide": "How to declare props with a class, read them by name or as an object, and write them back.",
   content: "How to let a parent put markup inside a component.",
   "recursive-components": "How a component can place itself, such as a file tree.",
   nolazy: "How to keep a component in the page that imports it.",

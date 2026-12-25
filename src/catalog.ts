@@ -123,6 +123,12 @@ import LazyDemo from "./demos/components/LazyDemo.lusia";
 import lazyDemoSource from "./demos/components/LazyDemo.lusia?raw";
 import Props from "./demos/components/Props.lusia";
 import propsSource from "./demos/components/Props.lusia?raw";
+import PropsObject from "./demos/components/PropsObject.lusia";
+import propsObjectSource from "./demos/components/PropsObject.lusia?raw";
+import propsTagSource from "./demos/components/PropsTag.lusia?raw";
+import PropsWrite from "./demos/components/PropsWrite.lusia";
+import propsWriteSource from "./demos/components/PropsWrite.lusia?raw";
+import propsStepperSource from "./demos/components/PropsStepper.lusia?raw";
 import badgeSource from "./demos/components/badge.lusia?raw";
 import ConfigGlobal from "./demos/config/ConfigGlobal.lusia";
 import configGlobalSource from "./demos/config/ConfigGlobal.lusia?raw";
@@ -130,6 +136,11 @@ import ConfigScoped from "./demos/config/ConfigScoped.lusia";
 import configScopedSource from "./demos/config/ConfigScoped.lusia?raw";
 import ConfigTree from "./demos/config/ConfigTree.lusia";
 import configTreeSource from "./demos/config/ConfigTree.lusia?raw";
+import ConfigSlot from "./demos/config/ConfigSlot.lusia";
+import configSlotSource from "./demos/config/ConfigSlot.lusia?raw";
+import SlotFrameSource from "./demos/config/SlotFrame.lusia?raw";
+import ConfigPrefetch from "./demos/config/ConfigPrefetch.lusia";
+import configPrefetchSource from "./demos/config/ConfigPrefetch.lusia?raw";
 import TaskList from "./demos/config/TaskList.lusia";
 import taskListSource from "./demos/config/TaskList.lusia?raw";
 import EachDemo from "./demos/flow/EachDemo.lusia";
@@ -192,6 +203,10 @@ import ScrollEffects from "./demos/motion/ScrollEffects.lusia";
 import scrollEffectsSource from "./demos/motion/ScrollEffects.lusia?raw";
 import ScrollLines from "./demos/motion/ScrollLines.lusia";
 import scrollLinesSource from "./demos/motion/ScrollLines.lusia?raw";
+import ScrollDefault from "./demos/motion/ScrollDefault.lusia";
+import scrollDefaultSource from "./demos/motion/ScrollDefault.lusia?raw";
+import ScrollMistakes from "./demos/motion/ScrollMistakes.lusia";
+import scrollMistakesSource from "./demos/motion/ScrollMistakes.lusia?raw";
 import ScrollPartFollow from "./demos/motion/ScrollPartFollow.lusia";
 import scrollPartFollowSource from "./demos/motion/ScrollPartFollow.lusia?raw";
 import ScrollPresets from "./demos/motion/ScrollPresets.lusia";
@@ -253,6 +268,7 @@ export interface CatalogEntry {
   demos?: Demo[];
   table?: CatalogTable;
   precedence?: CatalogTable;
+  where?: CatalogTable;
   files?: SourceFile[];
 }
 
@@ -601,6 +617,52 @@ export const catalog: Record<string, CatalogEntry> = {
           {
             path: "src/demos/components/badge.lusia",
             text: badgeSource,
+          },
+        ],
+      },
+    ],
+  },
+  "props-guide": {
+    icon: "input",
+    table: {
+      head: ["Form", "How a prop is read", "Use it when"],
+      rows: [
+        ["const { tone } = props(class {...})", "By name: {tone}", "You want short names in the script."],
+        ["const chip = props(class {...})", "Through the object: chip.tone", "You want all the props on one object."],
+      ],
+    },
+    demos: [
+      {
+        id: "props-object",
+        title: "Object form and choices",
+        caption:
+          "chip.text and chip.tone read the props. The tone is a literal union, so the linter warns about a static tone outside it.",
+        components: [PropsObject],
+        sources: [
+          {
+            path: "src/demos/components/PropsObject.lusia",
+            text: propsObjectSource,
+          },
+          {
+            path: "src/demos/components/PropsTag.lusia",
+            text: propsTagSource,
+          },
+        ],
+      },
+      {
+        id: "props-write",
+        title: "Write back",
+        caption:
+          "The child writes count with an assignment. bind-count links it to the parent's variable.",
+        components: [PropsWrite],
+        sources: [
+          {
+            path: "src/demos/components/PropsWrite.lusia",
+            text: propsWriteSource,
+          },
+          {
+            path: "src/demos/components/PropsStepper.lusia",
+            text: propsStepperSource,
           },
         ],
       },
@@ -1444,6 +1506,21 @@ export const catalog: Record<string, CatalogEntry> = {
           },
         ],
       },
+      {
+        id: "scroll-reverse",
+        title: "Plays back on scroll up",
+        caption: "Scroll down and the card fades in. Scroll back up and it plays in reverse.",
+        components: [ScrollDefault],
+        sources: [{ path: "src/demos/motion/ScrollDefault.lusia", text: scrollDefaultSource }],
+      },
+      {
+        id: "scroll-mistakes",
+        title: "Common mistakes",
+        caption:
+          "Each wrong setup sits beside the right one. Scroll through both rows to compare them.",
+        components: [ScrollMistakes],
+        sources: [{ path: "src/demos/motion/ScrollMistakes.lusia", text: scrollMistakesSource }],
+      },
     ],
   },
   edge: {
@@ -1952,6 +2029,16 @@ export const catalog: Record<string, CatalogEntry> = {
   },
   "set-config": {
     icon: "tune",
+    table: {
+      head: ["Where", "Call", "What it does"],
+      rows: [
+        [
+          "Home page, feature list",
+          "setConfig with SCOPE.TREE",
+          "Turns on animateSpace for each feature demo",
+        ],
+      ],
+    },
     demos: [
       {
         id: "config-tree",
@@ -1986,24 +2073,65 @@ export const catalog: Record<string, CatalogEntry> = {
           },
         ],
       },
+      {
+        id: "config-slot",
+        title: "Slot content",
+        caption:
+          "The frame sets the value for its tree, but the list is written in this component. It keeps this component's scope, so it does not slide.",
+        components: [ConfigSlot],
+        sources: [
+          {
+            path: "src/demos/config/ConfigSlot.lusia",
+            text: configSlotSource,
+          },
+          {
+            path: "src/demos/config/SlotFrame.lusia",
+            text: SlotFrameSource,
+          },
+          {
+            path: "src/demos/config/TaskList.lusia",
+            text: taskListSource,
+          },
+        ],
+      },
+      {
+        id: "config-prefetch",
+        title: "Lazy prefetch",
+        caption:
+          "lazy.prefetch is set to view with SCOPE.TREE. The chart downloads when it nears the screen, before the button is pressed.",
+        components: [ConfigPrefetch],
+        sources: [
+          {
+            path: "src/demos/config/ConfigPrefetch.lusia",
+            text: configPrefetchSource,
+          },
+          {
+            path: "src/demos/components/LazyChart.lusia",
+            text: lazyChartSource,
+          },
+        ],
+      },
     ],
   },
   scope: {
     icon: "layers",
     table: {
-      head: ["Value", "Reaches", "Call it in"],
+      head: ["Value", "Reaches"],
       rows: [
+        ["SCOPE.SCOPED", "This component's own markup, with its IF and EACH blocks"],
+        ["SCOPE.TREE", "This component and every component inside it. The default"],
+        ["SCOPE.GLOBAL", "The whole app, until the page ends"],
+      ],
+    },
+    where: {
+      head: ["Call it in", "Use with", "Note"],
+      rows: [
+        ["Top of the script", "SCOPE.SCOPED, SCOPE.TREE", "Runs with the component's own script."],
         [
-          "SCOPE.SCOPED",
-          "This component's own markup, with its IF and EACH blocks",
-          "Top of the script",
+          "onAttach, onDetach or a function",
+          "SCOPE.GLOBAL",
+          "Not at the top of a script.",
         ],
-        [
-          "SCOPE.TREE",
-          "This component and every component inside it. The default",
-          "Top of the script",
-        ],
-        ["SCOPE.GLOBAL", "The whole app, until the page ends", "onAttach, onDetach or a function"],
       ],
     },
   },

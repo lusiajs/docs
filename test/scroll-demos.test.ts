@@ -5,6 +5,7 @@ import ScrollDefault from "../src/demos/motion/ScrollDefault.lusia";
 import ScrollEffects from "../src/demos/motion/ScrollEffects.lusia";
 import ScrollEnterCenter from "../src/demos/motion/ScrollEnterCenter.lusia";
 import ScrollLines from "../src/demos/motion/ScrollLines.lusia";
+import ScrollMistakes from "../src/demos/motion/ScrollMistakes.lusia";
 import ScrollPartFollow from "../src/demos/motion/ScrollPartFollow.lusia";
 import ScrollPresets from "../src/demos/motion/ScrollPresets.lusia";
 import ScrollTouchPoints from "../src/demos/motion/ScrollTouchPoints.lusia";
@@ -20,6 +21,7 @@ const demos = [
   ["ScrollPresets", ScrollPresets, ".scroll-demo .card"],
   ["ScrollTouchPoints", ScrollTouchPoints, ".scroll-demo .card"],
   ["ScrollLines", ScrollLines, ".scroll-demo .card"],
+  ["ScrollMistakes", ScrollMistakes, ".scroll-demo .card"],
   ["ScrollTwo", ScrollTwo, ".scroll-demo .card"],
   ["ScrollPartFollow", ScrollPartFollow, ".scroll-demo .step"],
   ["ScrollEffects", ScrollEffects, ".scroll-demo .spin"],

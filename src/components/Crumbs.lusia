@@ -1,0 +1,24 @@
+<script>
+  import { props } from "lusiajs";
+  import type { Crumb } from "../crumbs.ts";
+
+  const { items } = props(class {
+    items: Crumb[] = [];
+  });
+
+  function labelClass(item: Crumb): string {
+    return item.code ? "crumb-code" : "crumb-text";
+  }
+</script>
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <EACH {items} as={item}>
+    <span class="crumb">
+      <IF {item.href}>
+        <a class="crumb-link" href={item.href} data-ref-back={item.back}>{item.label}</a>
+      <ELSE>
+        <span class={labelClass(item)}>{item.label}</span>
+      </IF>
+    </span>
+  </EACH>
+</nav>

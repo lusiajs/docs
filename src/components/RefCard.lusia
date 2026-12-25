@@ -11,7 +11,9 @@
     valueRows,
     wrapSignature,
   } from "../reference-model.ts";
+  import { referenceCrumbs } from "../crumbs.ts";
   import CodeCopy from "./CodeCopy.lusia";
+  import Crumbs from "./Crumbs.lusia";
   import CopyForLlm from "./CopyForLlm.lusia";
 
   const emptyEntry: ApiEntry = {
@@ -35,6 +37,7 @@
   const shownPrevious = previous;
   const shownNext = next;
   const kindLabel = KIND_INFO[shown.kind].label;
+  const crumbs = referenceCrumbs(kindLabel, shown.name);
   const values = valueRows(shown.members);
   const parameters = parameterRows(shown);
   const language = languageOf(shown);
@@ -43,13 +46,7 @@
 </script>
 
 <article class="ref-card" animate={cardMotion} id={shown.id} data-ref-card>
-  <nav class="ref-crumbs" aria-label="Breadcrumb">
-    <a class="ref-link" href={referencePath} data-ref-back>Reference</a>
-    <span aria-hidden="true">/</span>
-    <span>{kindLabel}</span>
-    <span aria-hidden="true">/</span>
-    <span><code>{shown.name}</code></span>
-  </nav>
+  <Crumbs items={crumbs} />
 
   <header class="ref-head">
     <span class="chip" data-kind={shown.kind}>{shown.kind}</span>

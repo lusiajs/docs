@@ -1,5 +1,5 @@
 <script>
-  import { props } from "lusiajs";
+  import { EVENT, listen, onAttach, props, variable } from "lusiajs";
   import { highlightCode } from "../highlight/highlight.ts";
 
   const { text, language, className } = props(class {
@@ -8,9 +8,27 @@
     className = "";
   });
 
-  // The text never changes after mount, so it is highlighted once.
+  // The text never changes after mount. It shows as plain text until it nears the screen,
+  // then it is highlighted once. Prism does not run for code far below the fold.
   const codeClass = `language-${language}`;
-  const html = highlightCode(text, language);
+  const html = variable(highlightCode(text, "none"));
+  const block = variable<HTMLElement | null>(null);
+
+  onAttach(() => {
+    const stop = listen(
+      block.peek()!,
+      EVENT.VIEW,
+      ({ in: visible }) => {
+        if (!visible) return;
+        html.value = highlightCode(text, language);
+        stop();
+      },
+      { margin: "-600px", amount: 0 },
+    );
+    return stop;
+  });
 </script>
 
-<pre class={className}><code class={codeClass}><HTML>{html}</HTML></code></pre>
+<pre class={className} bind-element={block}><code class={codeClass}
+    ><HTML>{html}</HTML></code
+  ></pre>

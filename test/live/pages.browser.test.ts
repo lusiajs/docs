@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { api } from "lusiajs/api";
 import { chromium, type Browser, type Page } from "playwright";
 import {
   BUILD_TIMEOUT_MS,
@@ -8,8 +9,11 @@ import {
   type SiteServer,
 } from "./serve.ts";
 
-const TOTAL_ENTRIES = 53;
-const KIND_LINKS = [12, 19, 6, 7, 9];
+// The counts come from the same api the Reference shows, so a new framework release keeps them true.
+const TOTAL_ENTRIES = api.length;
+const KIND_ORDER = ["function", "markup", "style", "value", "type"];
+const KIND_LINKS = KIND_ORDER.map((kind) => api.filter((entry) => entry.kind === kind).length);
+const FUNCTION_ENTRIES = KIND_LINKS[0] ?? 0;
 const SHOWN_CARDS = "[data-ref-entry]:not([hidden])";
 
 const launch = await chromium
@@ -22,7 +26,7 @@ const suite = browser ? describe : describe.skip;
 let site: SiteServer | undefined;
 
 beforeAll(async () => {
-  if (browser) site = await serveSite(["/guide", "/reference"]);
+  if (browser) site = await serveSite();
 }, BUILD_TIMEOUT_MS);
 
 afterAll(async () => {
@@ -55,7 +59,7 @@ async function waitForCount(page: Page, text: string): Promise<void> {
 async function openReference(): Promise<Page> {
   const page = await open("/reference");
   await waitForCards(page);
-  await waitForCount(page, "53 entries");
+  await waitForCount(page, `${TOTAL_ENTRIES} entries`);
   return page;
 }
 
@@ -75,7 +79,7 @@ suite("Reference page after the lazy mount", () => {
       expect(await page.locator("[data-ref-group]:not([hidden])").count()).toBe(5);
       expect(await page.locator("[data-ref-group][hidden]").count()).toBe(0);
       expect(await page.locator("[data-ref-empty]").isVisible()).toBe(false);
-      expect(await countText(page)).toBe("53 entries");
+      expect(await countText(page)).toBe(`${TOTAL_ENTRIES} entries`);
       await page.close();
     },
     TEST_TIMEOUT_MS,
@@ -112,8 +116,9 @@ suite("Reference page after the lazy mount", () => {
       const page = await openReference();
       await page.fill("#ref-filter", "variable");
       await page.waitForFunction(
-        () => document.querySelector("[data-ref-count]")?.textContent?.endsWith(" of 53 entries"),
-        undefined,
+        (total) =>
+          document.querySelector("[data-ref-count]")?.textContent?.endsWith(` of ${total} entries`),
+        TOTAL_ENTRIES,
         { timeout: 5_000 },
       );
       const shown = await page.evaluate(() => {
@@ -126,7 +131,7 @@ suite("Reference page after the lazy mount", () => {
       expect(shown.all).toBe(true);
       expect(shown.count).toBeGreaterThan(0);
       expect(shown.count).toBeLessThan(TOTAL_ENTRIES);
-      expect(await countText(page)).toBe(`${shown.count} of 53 entries`);
+      expect(await countText(page)).toBe(`${shown.count} of ${TOTAL_ENTRIES} entries`);
       await page.close();
     },
     TEST_TIMEOUT_MS,
@@ -147,11 +152,11 @@ suite("Reference page after the lazy mount", () => {
         };
       });
       expect(shown.all).toBe(true);
-      expect(shown.count).toBe(12);
-      expect(await countText(page)).toBe("12 of 53 entries");
+      expect(shown.count).toBe(FUNCTION_ENTRIES);
+      expect(await countText(page)).toBe(`${FUNCTION_ENTRIES} of ${TOTAL_ENTRIES} entries`);
       await chip.click();
-      expect(await visibleCards(page).count()).toBe(53);
-      expect(await countText(page)).toBe("53 entries");
+      expect(await visibleCards(page).count()).toBe(TOTAL_ENTRIES);
+      expect(await countText(page)).toBe(`${TOTAL_ENTRIES} entries`);
       await page.close();
     },
     TEST_TIMEOUT_MS,
@@ -164,10 +169,10 @@ suite("Reference page after the lazy mount", () => {
       await page.fill("#ref-filter", "zzz-no-match");
       await page.locator("[data-ref-empty]").waitFor({ state: "visible" });
       await page.locator("[data-ref-clear]").click();
-      expect(await visibleCards(page).count()).toBe(53);
+      expect(await visibleCards(page).count()).toBe(TOTAL_ENTRIES);
       expect(await page.locator("[data-ref-empty]").isVisible()).toBe(false);
       expect(await page.locator("#ref-filter").inputValue()).toBe("");
-      expect(await countText(page)).toBe("53 entries");
+      expect(await countText(page)).toBe(`${TOTAL_ENTRIES} entries`);
       await page.close();
     },
     TEST_TIMEOUT_MS,
@@ -188,7 +193,7 @@ suite("Reference page after the lazy mount", () => {
         });
       });
       await page.goto(`${site!.base}/reference#attach`);
-      await waitForCards(page);
+      await page.waitForSelector("#attach .ref-anchor");
       await page.locator("#attach .ref-anchor").click();
       await page.waitForFunction(
         () =>
@@ -210,7 +215,7 @@ suite("Reference page after the lazy mount", () => {
     "shows only the deep-linked card in detail view",
     async () => {
       const page = await open("/reference#variable");
-      await waitForCards(page);
+      await page.waitForSelector("#variable");
       await page.waitForTimeout(500);
       const result = await page.evaluate(() => {
         const target = document.getElementById("variable");
@@ -222,7 +227,8 @@ suite("Reference page after the lazy mount", () => {
       });
       expect(result.exists).toBe(true);
       expect(result.top).toBeGreaterThanOrEqual(0);
-      expect(result.top).toBeLessThan(200);
+      // Below the topbar and the beta banner, which sit above the page.
+      expect(result.top).toBeLessThan(300);
       expect(result.hash).toBe("#variable");
       expect(await page.locator("[data-ref-grid]").isVisible()).toBe(false);
       await page.close();
@@ -259,24 +265,30 @@ suite("Guide page after the lazy mount", () => {
           timeout: 15_000,
         },
       );
-      const demoId = await page.evaluate(() => {
-        const block = [...document.querySelectorAll<HTMLElement>(".demo-block")].find((el) =>
-          document.querySelector(`#sidebar a[href$="#${el.id}"]`),
-        );
-        return block?.id ?? null;
+      // The first demo of a section that fits the screen. The spy marks a demo only when all of it is in view.
+      const target = await page.evaluate(() => {
+        for (const block of document.querySelectorAll<HTMLElement>(".demo-block")) {
+          const section = block.closest<HTMLElement>(".doc-section");
+          if (!section || section.querySelector(".demo-block") !== block) continue;
+          if (!document.querySelector(`#sidebar a[href$="#${block.id}"]`)) continue;
+          if (block.offsetHeight > window.innerHeight) continue;
+          return { demoId: block.id };
+        }
+        return null;
       });
-      if (!demoId) throw new Error("the Guide needs a demo with a sidebar link");
+      if (!target) throw new Error("the Guide needs a section whose first demo fits the screen");
       await page.evaluate((id) => {
-        const demo = document.getElementById(id)!;
-        window.scrollTo(0, demo.getBoundingClientRect().top + window.scrollY - 120);
-      }, demoId);
+        const block = document.getElementById(id)!;
+        // The page scrolls smoothly, so jump at once.
+        window.scrollTo({ top: block.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
+      }, target.demoId);
       await page.waitForFunction(
         (id) =>
           document
             .querySelector(`#sidebar a[href="/guide#${id}"]`)
-            ?.getAttribute("aria-current") === "true" &&
+            ?.getAttribute("aria-current") === "page" &&
           document.querySelector(".nav-indicator")?.classList.contains("is-ready") === true,
-        demoId,
+        target.demoId,
         { timeout: 5_000 },
       );
       const state = await page.evaluate(
@@ -287,9 +299,9 @@ suite("Guide page after the lazy mount", () => {
               ?.getAttribute("aria-current") ?? null,
           ready: document.querySelector(".nav-indicator")?.classList.contains("is-ready") ?? false,
         }),
-        demoId,
+        target.demoId,
       );
-      expect(state).toEqual({ current: "true", ready: true });
+      expect(state).toEqual({ current: "page", ready: true });
       await page.close();
     },
     TEST_TIMEOUT_MS,

@@ -272,4 +272,36 @@ export const guidePages: ApiEntry[] = [
   });
 </script>`,
   },
+  {
+    id: "props-guide",
+    name: "Props in full",
+    kind: "function",
+    group: "components",
+    signature: "const { tone } = props(class { tone: \"info\" | \"warn\" = \"info\"; })",
+    summary: "Declare the props of a component with a class. Read them by name, or as one object.",
+    bullets: [
+      "Call props() once, at the top of <script>, with a class. Each field is a prop. Its value is the default.",
+      "Destructure the result to read props by name. The names stay live, so {tone} updates when the parent changes it.",
+      "Keep the result as an object to read props through it: const chip = props(class {...}), then chip.tone.",
+      "A field with a literal union, such as \"info\" | \"warn\", lists the allowed values. The linter warns about a static value outside the list.",
+      "Write a prop with an assignment, such as count = count + 1. The parent must bind it with bind-count={variable}. Without the bind, the write throws.",
+      "A prop name can't be declared again in the component (L1056). Pick another name, or read the props as an object.",
+    ],
+    example: `<script>
+  import { props } from "lusiajs";
+
+  const { label, tone } = props(class {
+    label = "New";
+    tone: "info" | "warn" = "info";
+  });
+</script>
+
+<span class="badge {tone}">{label}</span>
+
+<style>
+  .badge {
+    padding: 0 0.6rem;
+  }
+</style>`,
+  },
 ];

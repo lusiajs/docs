@@ -202,23 +202,6 @@ a.ref-tile {
   }
 }
 
-.ref-crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 1rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-
-  code {
-    padding: 0;
-    background: none;
-    color: var(--fg);
-    font-family: $font-mono;
-  }
-}
-
 .ref-card {
   // Larger than the page offset, so scrolling to a card stays at the top.
   scroll-margin-top: 100vh;

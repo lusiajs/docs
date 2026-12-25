@@ -19,12 +19,13 @@ interface Spy {
 export function initScrollSpy(signal: AbortSignal, targets: SpyTargets): void {
   const spy: Spy = {
     sections: queryAll(targets.sections),
-    demos: targets.demos ? queryAll(targets.demos) : [],
+    demos: [],
     visible: new Set(),
     atBottom: false,
     linksById: groupLinksById(document.querySelector<HTMLElement>("#sidebar")!),
   };
   const stops = watchTargets(spy);
+  const observer = targets.demos ? watchDemos(spy, targets.demos, stops) : null;
   const end = document.querySelector<HTMLElement>("[data-spy-end]");
   if (end) {
     keepRunning(() => {
@@ -37,25 +38,48 @@ export function initScrollSpy(signal: AbortSignal, targets: SpyTargets): void {
     });
   }
   signal.addEventListener("abort", () => {
+    observer?.disconnect();
     for (const stop of stops) stop();
   });
   activate(spy);
 }
 
-// Each target reports when it enters or leaves the screen. The sections and demos are in the page when it attaches.
+// Each target reports when it enters or leaves the screen. The sections are in the page when it attaches.
 function watchTargets(spy: Spy): Stop[] {
   const stops: Stop[] = [];
   keepRunning(() => {
-    for (const target of [...spy.sections, ...spy.demos]) {
-      stops.push(
-        listen(target, EVENT.VIEW, ({ in: isIn }) => {
-          setVisible(spy.visible, target, isIn);
-          activate(spy);
-        }),
-      );
-    }
+    for (const target of spy.sections) stops.push(watchTarget(spy, target));
   });
   return stops;
+}
+
+function watchTarget(spy: Spy, target: HTMLElement): Stop {
+  return listen(target, EVENT.VIEW, ({ in: isIn }) => {
+    setVisible(spy.visible, target, isIn);
+    activate(spy);
+  });
+}
+
+// Demos mount after the page attaches, so each one is watched when it appears. The list stays in page order.
+function watchDemos(spy: Spy, selector: string, stops: Stop[]): MutationObserver {
+  const watchNew = (): void => {
+    for (const demo of queryAll(selector)) {
+      if (spy.demos.includes(demo)) continue;
+      spy.demos.push(demo);
+      keepRunning(() => {
+        stops.push(watchTarget(spy, demo));
+      });
+    }
+    spy.demos.sort(inPageOrder);
+  };
+  watchNew();
+  const observer = new MutationObserver(watchNew);
+  observer.observe(document.body, { childList: true, subtree: true });
+  return observer;
+}
+
+function inPageOrder(first: HTMLElement, second: HTMLElement): number {
+  return first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
 function setVisible(visible: Set<HTMLElement>, target: HTMLElement, isIn: boolean): void {
