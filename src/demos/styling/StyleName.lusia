@@ -1,0 +1,33 @@
+<script>
+  import { variable } from "lusiajs";
+
+  const size = variable(50);
+</script>
+
+<div class="size-demo">
+  <input aria-label="Width" type="range" min="10" max="100" bind-value={size} />
+  <div class="track">
+    <div class="bar" style:width={size.value + "%"}></div>
+  </div>
+</div>
+
+<style scoped>
+  .size-demo {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--fg);
+
+    .track {
+      width: 100%;
+      height: 1rem;
+      border-radius: 999px;
+      background: var(--line);
+    }
+
+    .bar {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--lavender);
+    }
+  }
+</style>

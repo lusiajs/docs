@@ -1,0 +1,17 @@
+<script>
+  import { variable } from "lusiajs";
+</script>
+
+<div class="name">
+  <p>Hello, {variable.getGlobal<string>("visitor")}</p>
+</div>
+
+<style>
+  .name {
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+  }
+</style>

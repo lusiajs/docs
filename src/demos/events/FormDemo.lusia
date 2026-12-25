@@ -1,0 +1,56 @@
+<script>
+  import { form } from "lusiajs";
+
+  const signup = form(async () => {
+    await new Promise((done) => setTimeout(done, 500));
+  });
+</script>
+
+<form use={signup} class="signup">
+  <label>
+    Email
+    <input name="email" type="email" required />
+  </label>
+  <p class="problem">{signup.errors.value.email}</p>
+  <button disabled={signup.sending}>Send</button>
+  <IF {signup.sent}>
+    <p>Thanks</p>
+  </IF>
+</form>
+
+<style>
+  @use "../../styles/demo" as demo;
+
+  .signup {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    color: var(--fg);
+
+    label {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    input {
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--fg);
+      font: inherit;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .problem {
+      color: var(--accent);
+    }
+
+    button {
+      @include demo.button;
+    }
+  }
+</style>
