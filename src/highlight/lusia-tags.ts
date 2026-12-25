@@ -3,7 +3,7 @@ import Prism from "./prism.ts";
 // Prism grammars are plain nested objects, so they are read through one loose type.
 const grammars = Prism.languages as Record<string, any>;
 
-const FLOW_TAGS = "IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|PORTAL|CONTENT_PART|CONTENT|COMPONENT|HTML|FALLBACK|NO_LAZY|NO_SSR|EMBED";
+const FLOW_TAGS = "IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|PORTAL|CONTENT_AT|CONTENT|HTML|FALLBACK|LOADING|RENDER|NO_LAZY|NO_SSR|OPTIONS";
 
 // A tag runs to its `>`. A `{...}` inside it may hold one level of nested braces.
 const TAG_BODY = String.raw`(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*`;
@@ -28,8 +28,8 @@ const attrExpression = {
 function attributes(): Record<string, unknown> {
   return {
     "event-attr": {
-      pattern: /(?<=\s)on(?::[a-z][\w-]*|[a-z]+)(?=\s*=\s*\{)/,
-      inside: { "event-prefix": /^on:/ },
+      pattern: /(?<=\s)(?:on(?::[a-z][\w-]*|[a-z]+)|(?:class|style):[\w:/-]+)(?=\s*=\s*\{)/,
+      inside: { "event-prefix": /^(?:on|class|style):/ },
     },
     "bind-attr": /(?<=\s)bind-[a-z][a-z-]*(?=\s*=\s*\{)/,
     "animate-attr": /(?<=\s)(?:animate(?=\s*(?:=|\/?>|\s|$))|use(?=\s*=\s*\{))/,
