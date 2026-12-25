@@ -1,0 +1,24 @@
+<script>
+  import Panel from "./Panel.lusia";
+</script>
+
+<Panel>
+  <CONTENT_AT id="header">
+    <h3>Your order</h3>
+  </CONTENT_AT>
+  <p>2 books</p>
+  <CONTENT_AT id="footer">
+    <p>Total: $24</p>
+  </CONTENT_AT>
+</Panel>
+
+<style scoped>
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  p {
+    margin: 0;
+  }
+</style>

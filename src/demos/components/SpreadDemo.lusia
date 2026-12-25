@@ -1,0 +1,28 @@
+<script>
+  import { variable } from "lusiajs";
+
+  const options = variable({ title: "Save the file", type: "button", disabled: true });
+
+  function toggleDisabled() {
+    options.value = { ...options.value, disabled: !options.value.disabled };
+  }
+</script>
+
+<div class="spread-demo">
+  <button {...options}>Save</button>
+  <button onclick={toggleDisabled} type="button">Turn on or off</button>
+</div>
+
+<style scoped>
+  @use "../../styles/demo" as demo;
+
+  .spread-demo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  button {
+    @include demo.button;
+  }
+</style>

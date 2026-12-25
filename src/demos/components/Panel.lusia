@@ -1,0 +1,28 @@
+<section class="panel">
+  <header class="panel-head">
+    <CONTENT id="header" />
+  </header>
+  <div class="panel-body">
+    <CONTENT />
+  </div>
+  <footer class="panel-foot">
+    <CONTENT id="footer" />
+  </footer>
+</section>
+
+<style scoped>
+  .panel {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--fg);
+  }
+
+  .panel-body,
+  .panel-foot {
+    margin: 0;
+  }
+</style>

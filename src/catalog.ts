@@ -130,6 +130,22 @@ import PropsWrite from "./demos/components/PropsWrite.lusia";
 import propsWriteSource from "./demos/components/PropsWrite.lusia?raw";
 import propsStepperSource from "./demos/components/PropsStepper.lusia?raw";
 import badgeSource from "./demos/components/badge.lusia?raw";
+import ContentAtDemo from "./demos/components/ContentAtDemo.lusia";
+import contentAtDemoSource from "./demos/components/ContentAtDemo.lusia?raw";
+import panelSource from "./demos/components/Panel.lusia?raw";
+import RenderDemo from "./demos/components/RenderDemo.lusia";
+import renderDemoSource from "./demos/components/RenderDemo.lusia?raw";
+import tabHomeSource from "./demos/components/TabHome.lusia?raw";
+import tabNewsSource from "./demos/components/TabNews.lusia?raw";
+import SpreadDemo from "./demos/components/SpreadDemo.lusia";
+import spreadDemoSource from "./demos/components/SpreadDemo.lusia?raw";
+import ChildToParentDemo from "./demos/components/ChildToParentDemo.lusia";
+import childToParentDemoSource from "./demos/components/ChildToParentDemo.lusia?raw";
+import removableRowSource from "./demos/components/RemovableRow.lusia?raw";
+import PortalDemo from "./demos/components/PortalDemo.lusia";
+import portalDemoSource from "./demos/components/PortalDemo.lusia?raw";
+import UseDemo from "./demos/components/UseDemo.lusia";
+import useDemoSource from "./demos/components/UseDemo.lusia?raw";
 import ConfigGlobal from "./demos/config/ConfigGlobal.lusia";
 import configGlobalSource from "./demos/config/ConfigGlobal.lusia?raw";
 import ConfigScoped from "./demos/config/ConfigScoped.lusia";
@@ -2228,12 +2244,89 @@ export const catalog: Record<string, CatalogEntry> = {
   catch: { icon: "report" },
   "img-loading": { icon: "image" },
   fallback: { icon: "broken_image" },
-  "child-to-parent": { icon: "call_made" },
-  spread: { icon: "open_in_full" },
-  "content-at": { icon: "view_quilt" },
-  render: { icon: "swap_horiz" },
-  portal: { icon: "output" },
-  use: { icon: "extension" },
+  "child-to-parent": {
+    icon: "call_made",
+    demos: [
+      {
+        id: "child-to-parent-list",
+        title: "Remove a row",
+        caption: "The row calls onRemove. The parent owns the list and removes it.",
+        components: [ChildToParentDemo],
+        sources: [
+          { path: "src/demos/components/ChildToParentDemo.lusia", text: childToParentDemoSource },
+          { path: "src/demos/components/RemovableRow.lusia", text: removableRowSource },
+        ],
+      },
+    ],
+  },
+  spread: {
+    icon: "open_in_full",
+    demos: [
+      {
+        id: "spread-button",
+        title: "Pass an object",
+        caption: "Every key of the object becomes an attribute of the button.",
+        components: [SpreadDemo],
+        sources: [{ path: "src/demos/components/SpreadDemo.lusia", text: spreadDemoSource }],
+      },
+    ],
+  },
+  "content-at": {
+    icon: "view_quilt",
+    demos: [
+      {
+        id: "content-at-panel",
+        title: "Header and footer",
+        caption: "Each CONTENT_AT fills the place with the same id. The rest goes to the plain CONTENT.",
+        components: [ContentAtDemo],
+        sources: [
+          { path: "src/demos/components/ContentAtDemo.lusia", text: contentAtDemoSource },
+          { path: "src/demos/components/Panel.lusia", text: panelSource },
+        ],
+      },
+    ],
+  },
+  render: {
+    icon: "swap_horiz",
+    demos: [
+      {
+        id: "render-tabs",
+        title: "Tabs",
+        caption: "The buttons pick which component RENDER shows.",
+        components: [RenderDemo],
+        sources: [
+          { path: "src/demos/components/RenderDemo.lusia", text: renderDemoSource },
+          { path: "src/demos/components/TabHome.lusia", text: tabHomeSource },
+          { path: "src/demos/components/TabNews.lusia", text: tabNewsSource },
+        ],
+      },
+    ],
+  },
+  portal: {
+    icon: "output",
+    demos: [
+      {
+        id: "portal-popup",
+        title: "A popup in body",
+        caption:
+          "The popup is written here, but sits in body, so no box can cut it off.",
+        components: [PortalDemo],
+        sources: [{ path: "src/demos/components/PortalDemo.lusia", text: portalDemoSource }],
+      },
+    ],
+  },
+  use: {
+    icon: "extension",
+    demos: [
+      {
+        id: "use-autoselect",
+        title: "Select on focus",
+        caption: "One function gives both inputs the same behavior.",
+        components: [UseDemo],
+        sources: [{ path: "src/demos/components/UseDemo.lusia", text: useDemoSource }],
+      },
+    ],
+  },
   "class-name": { icon: "label" },
   "style-name": { icon: "format_paint" },
   "config-loading-page": { icon: "hourglass_empty" },

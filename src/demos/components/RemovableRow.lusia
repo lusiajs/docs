@@ -1,0 +1,33 @@
+<script>
+  import { props } from "lusiajs";
+
+  const { name, onRemove } = props(class {
+    name = "";
+    onRemove = (name: string) => {};
+  });
+</script>
+
+<li class="removable-row">
+  <span>{name}</span>
+  <button onclick={() => onRemove(name)} type="button">Remove {name}</button>
+</li>
+
+<style scoped>
+  @use "../../styles/demo" as demo;
+
+  .removable-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--fg);
+  }
+
+  span {
+    font-weight: 600;
+  }
+
+  button {
+    @include demo.button;
+  }
+</style>
