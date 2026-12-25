@@ -1,0 +1,53 @@
+<script>
+  import { variable } from "lusiajs";
+  import TryPrice from "./TryPrice.lusia";
+
+  const clicks = variable(0);
+  const broken = variable(false);
+
+  function countClick() {
+    clicks.value = clicks.value + 1;
+  }
+
+  function breakPrice() {
+    broken.value = true;
+  }
+</script>
+
+<div class="try-demo">
+  <div class="actions">
+    <button onclick={countClick} type="button">Clicked {clicks} times</button>
+    <button onclick={breakPrice} type="button">Break the price</button>
+  </div>
+  <TRY>
+    <TryPrice broken={broken} />
+  <CATCH as={error}>
+    <p class="caught">The price cannot be shown</p>
+  </TRY>
+</div>
+
+<style>
+  @use "../../styles/demo" as demo;
+
+  .try-demo {
+    display: grid;
+    gap: 0.6rem;
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+
+    .actions {
+      @include demo.row;
+    }
+
+    button {
+      @include demo.button;
+    }
+
+    .caught {
+      color: var(--muted);
+    }
+  }
+</style>

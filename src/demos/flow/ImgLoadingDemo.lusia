@@ -1,0 +1,41 @@
+<script>
+  import { variable } from "lusiajs";
+
+  const loads = variable(0);
+  const url = variable.compute(() => `/logo.svg?load=${loads.value}`);
+
+  function loadAgain() {
+    loads.value = loads.value + 1;
+  }
+</script>
+
+<div class="img-loading-demo">
+  <button onclick={loadAgain} type="button">Load again</button>
+  <img src={url} width="64" height="64" alt="">
+    <LOADING>
+      <p>Loading the picture</p>
+    </LOADING>
+    <FALLBACK>
+      <p>The picture is missing</p>
+    </FALLBACK>
+  </img>
+</div>
+
+<style>
+  @use "../../styles/demo" as demo;
+
+  .img-loading-demo {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+
+    button {
+      @include demo.button;
+    }
+  }
+</style>

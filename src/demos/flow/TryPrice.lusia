@@ -1,0 +1,23 @@
+<script>
+  import { props } from "lusiajs";
+
+  const { broken } = props(class {
+    broken = false;
+  });
+
+  function readPrice() {
+    if (broken) {
+      throw new Error("No price");
+    }
+    return 10;
+  }
+</script>
+
+<p class="price">Price: {readPrice()}</p>
+
+<style>
+  .price {
+    margin: 0;
+    color: var(--fg);
+  }
+</style>

@@ -149,6 +149,17 @@ import ForDemo from "./demos/flow/ForDemo.lusia";
 import forSource from "./demos/flow/ForDemo.lusia?raw";
 import IfDemo from "./demos/flow/IfDemo.lusia";
 import ifSource from "./demos/flow/IfDemo.lusia?raw";
+import EachLazyDemo from "./demos/flow/EachLazyDemo.lusia";
+import eachLazySource from "./demos/flow/EachLazyDemo.lusia?raw";
+import TryDemo from "./demos/flow/TryDemo.lusia";
+import tryDemoSource from "./demos/flow/TryDemo.lusia?raw";
+import tryPriceSource from "./demos/flow/TryPrice.lusia?raw";
+import CatchDemo from "./demos/flow/CatchDemo.lusia";
+import catchDemoSource from "./demos/flow/CatchDemo.lusia?raw";
+import ImgLoadingDemo from "./demos/flow/ImgLoadingDemo.lusia";
+import imgLoadingDemoSource from "./demos/flow/ImgLoadingDemo.lusia?raw";
+import FallbackDemo from "./demos/flow/FallbackDemo.lusia";
+import fallbackDemoSource from "./demos/flow/FallbackDemo.lusia?raw";
 import lusiaConfigSource from "./config-files/lusia.config.ts?raw";
 import lusiaConfigJsonSource from "./config-files/lusia.config.json?raw";
 import AttachList from "./demos/motion/AttachList.lusia";
@@ -2223,11 +2234,99 @@ export const catalog: Record<string, CatalogEntry> = {
   "variable-get-global": { icon: "travel_explore" },
   form: { icon: "assignment" },
   "keep-focus": { icon: "center_focus_strong" },
-  "each-lazy": { icon: "view_list" },
-  try: { icon: "shield" },
-  catch: { icon: "report" },
-  "img-loading": { icon: "image" },
-  fallback: { icon: "broken_image" },
+  "each-lazy": {
+    icon: "view_list",
+    demos: [
+      {
+        id: "each-lazy-list",
+        title: "100,000 rows",
+        caption: "Scroll the box. Only the rows near it exist in the page.",
+        components: [EachLazyDemo],
+        sources: [
+          {
+            path: "src/demos/flow/EachLazyDemo.lusia",
+            text: eachLazySource,
+          },
+        ],
+      },
+    ],
+  },
+  try: {
+    icon: "shield",
+    demos: [
+      {
+        id: "try-crash",
+        title: "A part that crashes",
+        caption: "The button makes the price crash. TRY shows CATCH, and the rest keeps working.",
+        components: [TryDemo],
+        sources: [
+          {
+            path: "src/demos/flow/TryDemo.lusia",
+            text: tryDemoSource,
+          },
+          {
+            path: "src/demos/flow/TryPrice.lusia",
+            text: tryPriceSource,
+          },
+        ],
+      },
+    ],
+  },
+  catch: {
+    icon: "report",
+    demos: [
+      {
+        id: "catch-message",
+        title: "Show the error",
+        caption: "as={error} gives the error, so CATCH can show its message.",
+        components: [CatchDemo],
+        sources: [
+          {
+            path: "src/demos/flow/CatchDemo.lusia",
+            text: catchDemoSource,
+          },
+          {
+            path: "src/demos/flow/TryPrice.lusia",
+            text: tryPriceSource,
+          },
+        ],
+      },
+    ],
+  },
+  "img-loading": {
+    icon: "image",
+    demos: [
+      {
+        id: "img-loading-both",
+        title: "Loading, then an image",
+        caption: "LOADING shows until the image arrives.",
+        components: [ImgLoadingDemo],
+        sources: [
+          {
+            path: "src/demos/flow/ImgLoadingDemo.lusia",
+            text: imgLoadingDemoSource,
+          },
+        ],
+      },
+    ],
+  },
+  fallback: {
+    icon: "broken_image",
+    demos: [
+      {
+        id: "fallback-missing",
+        title: "A missing image",
+        caption: "This image does not exist, so FALLBACK shows.",
+        components: [FallbackDemo],
+        sources: [
+          {
+            path: "src/demos/flow/FallbackDemo.lusia",
+            text: fallbackDemoSource,
+          },
+        ],
+      },
+    ],
+  },
   "child-to-parent": { icon: "call_made" },
   spread: { icon: "open_in_full" },
   "content-at": { icon: "view_quilt" },
