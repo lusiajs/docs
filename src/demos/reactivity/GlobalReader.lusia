@@ -1,0 +1,26 @@
+<script>
+  import { variable } from "lusiajs";
+
+  variable.setGlobal("city", "Bangkok");
+</script>
+
+<div class="reader">
+  <p class="label">Reader</p>
+  <p>City: {variable.getGlobal<string>("city")}</p>
+</div>
+
+<style>
+  .reader {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+
+    .label {
+      font-weight: 700;
+    }
+  }
+</style>

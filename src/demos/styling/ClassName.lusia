@@ -1,0 +1,37 @@
+<script>
+  import { variable } from "lusiajs";
+
+  const done = variable(false);
+
+  function toggle() {
+    done.value = !done.value;
+  }
+</script>
+
+<div class="class-demo">
+  <button onclick={toggle} type="button">Mark as done</button>
+  <p class:done={done}>Water the plants</p>
+</div>
+
+<style scoped>
+  @use "../../styles/demo" as demo;
+
+  .class-demo {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+
+    button {
+      @include demo.button;
+    }
+
+    .done {
+      text-decoration: line-through;
+    }
+  }
+</style>

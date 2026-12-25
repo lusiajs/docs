@@ -241,6 +241,22 @@ import StyleParent from "./demos/styling/StyleParent.lusia";
 import styleParentSource from "./demos/styling/StyleParent.lusia?raw";
 import themeSource from "./styles/_theme.scss?raw";
 import variableSource from "./variable.ts?raw";
+import UpdatePart from "./demos/reactivity/UpdatePart.lusia";
+import updatePartSource from "./demos/reactivity/UpdatePart.lusia?raw";
+import GlobalWriter from "./demos/reactivity/GlobalWriter.lusia";
+import globalWriterSource from "./demos/reactivity/GlobalWriter.lusia?raw";
+import GlobalName from "./demos/reactivity/GlobalName.lusia";
+import globalNameSource from "./demos/reactivity/GlobalName.lusia?raw";
+import GlobalReader from "./demos/reactivity/GlobalReader.lusia";
+import globalReaderSource from "./demos/reactivity/GlobalReader.lusia?raw";
+import FormDemo from "./demos/events/FormDemo.lusia";
+import formDemoSource from "./demos/events/FormDemo.lusia?raw";
+import KeepFocusDemo from "./demos/events/KeepFocusDemo.lusia";
+import keepFocusDemoSource from "./demos/events/KeepFocusDemo.lusia?raw";
+import ClassName from "./demos/styling/ClassName.lusia";
+import classNameSource from "./demos/styling/ClassName.lusia?raw";
+import StyleName from "./demos/styling/StyleName.lusia";
+import styleNameSource from "./demos/styling/StyleName.lusia?raw";
 
 // A source file shown in a code panel. The text is imported at build time.
 export interface SourceFile {
@@ -2218,11 +2234,69 @@ export const catalog: Record<string, CatalogEntry> = {
   },
   "animate-options": { icon: "more_horiz" },
   "load-env": { icon: "key" },
-  "variable-update": { icon: "edit" },
-  "variable-set-global": { icon: "public" },
-  "variable-get-global": { icon: "travel_explore" },
-  form: { icon: "assignment" },
-  "keep-focus": { icon: "center_focus_strong" },
+  "variable-update": {
+    icon: "edit",
+    demos: [
+      {
+        id: "variable-update-part",
+        title: "Update one part",
+        caption: "update() changes the list in place, and the page follows.",
+        components: [UpdatePart],
+        sources: [{ path: "src/demos/reactivity/UpdatePart.lusia", text: updatePartSource }],
+      },
+    ],
+  },
+  "variable-set-global": {
+    icon: "public",
+    demos: [
+      {
+        id: "set-global-writer",
+        title: "Set a shared name",
+        caption: "The buttons store a name. The other component reads it.",
+        components: [GlobalWriter, GlobalName],
+        sources: [
+          { path: "src/demos/reactivity/GlobalWriter.lusia", text: globalWriterSource },
+          { path: "src/demos/reactivity/GlobalName.lusia", text: globalNameSource },
+        ],
+      },
+    ],
+  },
+  "variable-get-global": {
+    icon: "travel_explore",
+    demos: [
+      {
+        id: "get-global-reader",
+        title: "Read a stored value",
+        caption: "getGlobal() finds the value by its name.",
+        components: [GlobalReader],
+        sources: [{ path: "src/demos/reactivity/GlobalReader.lusia", text: globalReaderSource }],
+      },
+    ],
+  },
+  form: {
+    icon: "assignment",
+    demos: [
+      {
+        id: "form-signup",
+        title: "Sign up",
+        caption: "Send it empty to see the problem. A right address is accepted.",
+        components: [FormDemo],
+        sources: [{ path: "src/demos/events/FormDemo.lusia", text: formDemoSource }],
+      },
+    ],
+  },
+  "keep-focus": {
+    icon: "center_focus_strong",
+    demos: [
+      {
+        id: "keep-focus-popup",
+        title: "A small popup",
+        caption: "Open it and press Tab. The keyboard stays inside until you close it.",
+        components: [KeepFocusDemo],
+        sources: [{ path: "src/demos/events/KeepFocusDemo.lusia", text: keepFocusDemoSource }],
+      },
+    ],
+  },
   "each-lazy": { icon: "view_list" },
   try: { icon: "shield" },
   catch: { icon: "report" },
@@ -2234,8 +2308,30 @@ export const catalog: Record<string, CatalogEntry> = {
   render: { icon: "swap_horiz" },
   portal: { icon: "output" },
   use: { icon: "extension" },
-  "class-name": { icon: "label" },
-  "style-name": { icon: "format_paint" },
+  "class-name": {
+    icon: "label",
+    demos: [
+      {
+        id: "class-name-toggle",
+        title: "Turn a class on",
+        caption: "class:done is on while done is true.",
+        components: [ClassName],
+        sources: [{ path: "src/demos/styling/ClassName.lusia", text: classNameSource }],
+      },
+    ],
+  },
+  "style-name": {
+    icon: "format_paint",
+    demos: [
+      {
+        id: "style-name-size",
+        title: "Set the width",
+        caption: "style:width follows the slider.",
+        components: [StyleName],
+        sources: [{ path: "src/demos/styling/StyleName.lusia", text: styleNameSource }],
+      },
+    ],
+  },
   "config-loading-page": { icon: "hourglass_empty" },
   "config-error-page": { icon: "error" },
   "test-setup": { icon: "build" },

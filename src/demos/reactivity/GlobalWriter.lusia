@@ -1,0 +1,47 @@
+<script>
+  import { variable } from "lusiajs";
+
+  variable.setGlobal("visitor", "Mia");
+
+  function useMia() {
+    variable.setGlobal("visitor", "Mia");
+  }
+
+  function useLeo() {
+    variable.setGlobal("visitor", "Leo");
+  }
+</script>
+
+<div class="writer">
+  <p class="label">Writer</p>
+  <div class="actions">
+    <button onclick={useMia} type="button">Use Mia</button>
+    <button onclick={useLeo} type="button">Use Leo</button>
+  </div>
+</div>
+
+<style>
+  @use "../../styles/demo" as demo;
+
+  .writer {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+
+    .label {
+      font-weight: 700;
+    }
+
+    .actions {
+      @include demo.row;
+    }
+
+    button {
+      @include demo.button;
+    }
+  }
+</style>

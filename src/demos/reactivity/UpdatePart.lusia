@@ -1,0 +1,40 @@
+<script>
+  import { variable } from "lusiajs";
+
+  const items = variable(["Milk", "Bread"]);
+
+  function addTea() {
+    items.update((list) => {
+      list.push("Tea");
+    });
+  }
+</script>
+
+<div class="update-part">
+  <ul>
+    <EACH {items} as={item}>
+      <li>{item}</li>
+    </EACH>
+  </ul>
+  <button onclick={addTea} type="button">Add tea</button>
+</div>
+
+<style>
+  @use "../../styles/demo" as demo;
+
+  .update-part {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    color: var(--fg);
+
+    ul {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+
+    button {
+      @include demo.button;
+    }
+  }
+</style>

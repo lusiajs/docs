@@ -1,0 +1,47 @@
+<script>
+  import { keepFocus, variable } from "lusiajs";
+
+  const open = variable(false);
+
+  function showBox() {
+    open.value = true;
+  }
+
+  function closeBox() {
+    open.value = false;
+  }
+</script>
+
+<div class="popup-demo">
+  <button onclick={showBox} type="button">Open box</button>
+  <IF {open}>
+    <div class="box" role="dialog" use={keepFocus}>
+      <button type="button">Yes</button>
+      <button onclick={closeBox} type="button">Close box</button>
+    </div>
+  </IF>
+</div>
+
+<style>
+  @use "../../styles/demo" as demo;
+
+  .popup-demo {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    color: var(--fg);
+
+    button {
+      @include demo.button;
+    }
+
+    .box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      background: var(--lavender-soft);
+    }
+  }
+</style>
