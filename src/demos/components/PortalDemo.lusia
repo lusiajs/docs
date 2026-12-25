@@ -1,0 +1,63 @@
+<script>
+  import { variable } from "lusiajs";
+
+  const open = variable(false);
+
+  function showPopup() {
+    open.value = true;
+  }
+
+  function closePopup() {
+    open.value = false;
+  }
+</script>
+
+<div class="portal-demo">
+  <button onclick={showPopup} type="button">Open popup</button>
+  <IF {open}>
+    <PORTAL target="body">
+      <div class="popup">
+        <p>I am in body</p>
+        <button onclick={closePopup} type="button">Close popup</button>
+      </div>
+    </PORTAL>
+  </IF>
+</div>
+
+<style scoped>
+  @use "../../styles/demo" as demo;
+
+  .portal-demo {
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem;
+    color: var(--fg);
+  }
+
+  button {
+    @include demo.button;
+  }
+
+  .popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 100;
+    transform: translate(-50%, -50%);
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+
+    button {
+      @include demo.button;
+    }
+  }
+</style>

@@ -1,0 +1,42 @@
+<script>
+  import { variable } from "lusiajs";
+  import TabHome from "./TabHome.lusia";
+  import TabNews from "./TabNews.lusia";
+
+  const current = variable(TabHome);
+
+  function showHome() {
+    current.value = TabHome;
+  }
+
+  function showNews() {
+    current.value = TabNews;
+  }
+</script>
+
+<div class="render-demo">
+  <div class="tabs">
+    <button onclick={showHome} type="button">Home</button>
+    <button onclick={showNews} type="button">News</button>
+  </div>
+  <RENDER {current} />
+</div>
+
+<style scoped>
+  @use "../../styles/demo" as demo;
+
+  .render-demo {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  button {
+    @include demo.button;
+  }
+</style>

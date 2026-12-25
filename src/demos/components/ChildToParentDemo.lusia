@@ -1,0 +1,26 @@
+<script>
+  import { variable } from "lusiajs";
+  import RemovableRow from "./RemovableRow.lusia";
+
+  const names = variable(["Milk", "Bread", "Tea"]);
+
+  function remove(name: string) {
+    names.value = names.value.filter((other) => other !== name);
+  }
+</script>
+
+<ul class="child-to-parent-demo">
+  <EACH {names} as={name}>
+    <RemovableRow name={name} onRemove={remove} />
+  </EACH>
+</ul>
+
+<style scoped>
+  .child-to-parent-demo {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>
