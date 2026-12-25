@@ -1,5 +1,8 @@
 <script>
-  const rows = Array.from({ length: 100_000 }, (_, id) => ({ id, text: `Message ${id}` }));
+  const rows = Array.from({ length: 100_000 }, (_, id) => ({
+    id,
+    text: `Message ${id}`,
+  }));
 </script>
 
 <div class="box">
