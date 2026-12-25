@@ -1,7 +1,6 @@
 <script>
   import {
     EDGE,
-    EVENT,
     SCOPE,
     SCREEN,
     listen,
@@ -34,7 +33,6 @@
   import TerminalMock from "./features/TerminalMock.lusia";
 
   // The middle of a marker's scroll range: its center is at the middle of the screen.
-  const MIDDLE = 0.5;
 
   // Every demo below is a child component, so this reaches all of them.
   setConfig(
@@ -194,24 +192,21 @@
     if (last !== -1) setActive(last);
   }
 
-  function markPassed(index: number, progress: number) {
-    passed[index] = progress >= MIDDLE;
-    if (navigating && index === navigateTarget && passed[index]) navigating = false;
+  // A marker has passed when its middle is above the middle of the screen.
+  function measureMarkers() {
+    const middle = window.innerHeight / 2;
+    markerEls.forEach((markerEl, index) => {
+      const box = markerEl.peek()?.getBoundingClientRect();
+      if (box) passed[index] = box.top + box.height / 2 <= middle;
+    });
+    if (navigating && passed.lastIndexOf(true) === navigateTarget) navigating = false;
     updateActive();
   }
 
-  function watchMarker(marker: HTMLElement, index: number) {
-    listen(marker, EVENT.SCROLL, ({ progress }) => markPassed(index, progress), {
-      start: [EDGE.CENTER, EDGE.BOTTOM],
-      end: [EDGE.CENTER, EDGE.TOP],
-    });
-  }
-
   onAttach(() => {
-    markerEls.forEach((markerEl, index) => {
-      const marker = markerEl.peek();
-      if (marker) watchMarker(marker, index);
-    });
+    // A "scroll" listener also runs once at the start.
+    listen(window, "scroll", measureMarkers);
+    listen(window, "resize", measureMarkers);
     return () => clearTimeout(enterTimer);
   });
 </script>

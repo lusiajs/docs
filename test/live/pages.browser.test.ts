@@ -277,17 +277,18 @@ suite("Guide page after the lazy mount", () => {
         return null;
       });
       if (!target) throw new Error("the Guide needs a section whose first demo fits the screen");
-      await page.evaluate((id) => {
-        const block = document.getElementById(id)!;
-        // The page scrolls smoothly, so jump at once.
-        window.scrollTo({ top: block.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
-      }, target.demoId);
       await page.waitForFunction(
-        (id) =>
-          document
-            .querySelector(`#sidebar a[href="/guide#${id}"]`)
-            ?.getAttribute("aria-current") === "page" &&
-          document.querySelector(".nav-indicator")?.classList.contains("is-ready") === true,
+        (id) => {
+          // Demos that load above can move the page, so jump again until the link is marked.
+          const top = document.getElementById(id)!.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo({ top, behavior: "instant" });
+          return (
+            document
+              .querySelector(`#sidebar a[href="/guide#${id}"]`)
+              ?.getAttribute("aria-current") === "page" &&
+            document.querySelector(".nav-indicator")?.classList.contains("is-ready") === true
+          );
+        },
         target.demoId,
         { timeout: 5_000 },
       );
