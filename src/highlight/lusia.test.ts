@@ -65,7 +65,7 @@ describe("lusia Prism grammar", () => {
   });
 
   test("the component tags are flow tags, and use has its own color", () => {
-    const names = ["CONTENT_PART", "COMPONENT", "PORTAL", "EMBED"];
+    const names = ["CONTENT_AT", "RENDER", "PORTAL", "LOADING", "OPTIONS"];
     for (const name of names) {
       const list = tokenize(`<${name} id="a">x</${name}>`);
       expect(hasPiece(list, "flow-name", name)).toBe(true);
@@ -74,12 +74,43 @@ describe("lusia Prism grammar", () => {
     expect(hasPiece(tokenize("<input use={focusNow}>"), "animate-attr", "use")).toBe(true);
   });
 
-  test("an img with FALLBACK and CATCH inside it", () => {
+  test("OPTIONS with its boolean attributes and embed flag", () => {
+    const list = tokenize(`<OPTIONS lazy={false} ssr={false} embed />`);
+    expect(hasPiece(list, "flow-name", "OPTIONS")).toBe(true);
+    expect(hasPiece(list, "component-name", "OPTIONS")).toBe(false);
+  });
+
+  test("LOADING is a flow tag, separate from FALLBACK", () => {
+    const list = tokenize(`<LOADING>\n  <Spinner />\n</LOADING>\n<FALLBACK>\n  <p>Failed</p>\n</FALLBACK>`);
+    expect(hasPiece(list, "flow-name", "LOADING")).toBe(true);
+    expect(hasPiece(list, "flow-name", "FALLBACK")).toBe(true);
+    expect(hasPiece(list, "component-name", "LOADING")).toBe(false);
+  });
+
+  test("class:NAME attributes get the event colour, with a prefix token", () => {
+    const list = tokenize(`<button class:active={isOn}>Go</button>`);
+    expect(hasPiece(list, "event-prefix", "class:")).toBe(true);
+    expect(hasPiece(list, "event-attr", "class:active")).toBe(true);
+  });
+
+  test("class:NAME may hold - and / in the name", () => {
+    const list = tokenize(`<div class:w-1/2={half}></div>`);
+    expect(hasPiece(list, "event-attr", "class:w-1/2")).toBe(true);
+  });
+
+  test("style:NAME attributes, including custom properties that start with --", () => {
+    const list = tokenize(`<div style:color={c} style:--gap={g}></div>`);
+    expect(hasPiece(list, "event-prefix", "style:")).toBe(true);
+    expect(hasPiece(list, "event-attr", "style:color")).toBe(true);
+    expect(hasPiece(list, "event-attr", "style:--gap")).toBe(true);
+  });
+
+  test("an img with LOADING and FALLBACK inside it", () => {
     const list = tokenize(
-      `<img src={url} alt="Cat">\n  <FALLBACK>\n    <Spinner />\n  </FALLBACK>\n  <CATCH>\n    <p>Image not found</p>\n</img>`,
+      `<img src={url} alt="Cat">\n  <LOADING>\n    <Spinner />\n  </LOADING>\n  <FALLBACK>\n    <p>Image not found</p>\n  </FALLBACK>\n</img>`,
     );
     expect(hasPiece(list, "flow-name", "FALLBACK")).toBe(true);
-    expect(hasPiece(list, "flow-name", "CATCH")).toBe(true);
+    expect(hasPiece(list, "flow-name", "LOADING")).toBe(true);
     expect(hasPiece(list, "tag", "img")).toBe(true);
   });
 

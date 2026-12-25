@@ -28,6 +28,18 @@ describe("lusiaMarkRanges", () => {
     expect(marks).toContainEqual(["lusia-animate", "animate"]);
   });
 
+  test("marks RENDER and CONTENT_AT as flow tags", () => {
+    const flow = marked(`<RENDER {view}></RENDER>\n<CONTENT_AT>\n</CONTENT_AT>`);
+    expect(flow).toContainEqual(["lusia-flow", "RENDER"]);
+    expect(flow).toContainEqual(["lusia-flow", "CONTENT_AT"]);
+  });
+
+  test("marks class:NAME and style:NAME attributes like on:NAME", () => {
+    const attrs = marked(`<p class:w-1/2={half} style:--gap={g}>x</p>`);
+    expect(attrs).toContainEqual(["lusia-event", "class:w-1/2"]);
+    expect(attrs).toContainEqual(["lusia-event", "style:--gap"]);
+  });
+
   test("highlights TypeScript inside {...}, and not the script", () => {
     expect(marks.some(([, text]) => text === ">")).toBe(true);
     expect(marks.some(([, text]) => text === "const")).toBe(false);

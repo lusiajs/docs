@@ -7,9 +7,9 @@ import { lusiaHighlight } from "./highlight.ts";
 import { typescriptLanguage } from "./language.ts";
 
 // Group 1 is always the name, so the start is found from the match.
-const FLOW_NAME = /<\/?(IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|PORTAL|CONTENT_PART|CONTENT|COMPONENT|HTML)(?=[\s/>])/g;
+const FLOW_NAME = /<\/?(IF|ELSEIF|ELSE|TRY|CATCH|EACH|FOR|PORTAL|CONTENT_AT|CONTENT|RENDER|HTML)(?=[\s/>])/g;
 const COMPONENT_NAME = /<\/?([A-Z][\w.]*)/g;
-const LUSIA_ATTRIBUTE = /(?<=\s)(on:?[a-z][a-z-]*|animate|use|bind-[\w-]+)(?=\s*=)/g;
+const LUSIA_ATTRIBUTE = /(?<=\s)(on:?[a-z][a-z-]*|(?:class|style):[\w:/-]+|animate|use|bind-[\w-]+)(?=\s*=)/g;
 const FLOW_NAMES: ReadonlySet<string> = new Set([
   "IF",
   "ELSEIF",
@@ -20,8 +20,8 @@ const FLOW_NAMES: ReadonlySet<string> = new Set([
   "FOR",
   "PORTAL",
   "CONTENT",
-  "CONTENT_PART",
-  "COMPONENT",
+  "CONTENT_AT",
+  "RENDER",
   "HTML",
 ]);
 
