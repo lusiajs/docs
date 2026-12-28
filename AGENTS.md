@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 This repo is the docs site of Lusia (lusiajs/docs), served at https://lusia.azpepoze.com. It uses the published `lusiajs` npm package.
 
