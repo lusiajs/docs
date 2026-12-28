@@ -7,6 +7,7 @@
     onAttach,
     setConfig,
     variable,
+    type Component,
   } from "lusiajs";
   import { features, featureSources } from "../features.ts";
   import { scrollOwn } from "../motion/home-scroll.ts";
@@ -31,6 +32,23 @@
   import TreeDemo from "./features/TreeDemo.lusia";
   import ScopedDemo from "./features/ScopedDemo.lusia";
   import TerminalMock from "./features/TerminalMock.lusia";
+  import LoadingDemo from "./features/LoadingDemo.lusia";
+  import PortalDemo from "./features/PortalDemo.lusia";
+  import DevStartDemo from "./features/DevStartDemo.lusia";
+
+  // The demo shown for each feature key. A key missing here shows no demo.
+  const demos: Record<string, Component> = {
+    motion: MotionDemo,
+    scroll: ScrollDemo,
+    updates: UpdateDemo,
+    flow: FlowDemo,
+    tree: TreeDemo,
+    scoped: ScopedDemo,
+    loading: LoadingDemo,
+    portal: PortalDemo,
+    start: TerminalMock,
+    dev: DevStartDemo,
+  };
 
   // The middle of a marker's scroll range: its center is at the middle of the screen.
 
@@ -106,6 +124,7 @@
 
   const items = features.map((feature, index) => ({
     ...feature,
+    component: demos[feature.key],
     code: featureSources[feature.key].code,
     file: featureSources[feature.key].file,
     chars: titleChars(feature.title, index),
@@ -129,6 +148,10 @@
 
   function indexStyle(index: number): string {
     return `--index: ${index}`;
+  }
+
+  function trackStyle(): string {
+    return `--count: ${features.length}`;
   }
 
   function activeItem() {
@@ -216,11 +239,11 @@
     <IF {phone.value}>
       <header class="features-head" animate={titleSlide}>
         <h2 class="section-title">Features</h2>
-        <p class="section-sub">Seven things Lusia does for you.</p>
+        <p class="section-sub">{features.length} things Lusia does for you.</p>
       </header>
     </IF>
 
-    <div class="track" bind-element={trackEl}>
+    <div class="track" style={trackStyle()} bind-element={trackEl}>
       <EACH {features} as={feature} index={i} key={feature.key}>
         <div
           class="marker"
@@ -234,7 +257,7 @@
           <nav class="nav" aria-label="Features" style={windowStyle()}>
             <header class="nav-head">
               <h2 class="section-title">Features</h2>
-              <p class="section-sub">Seven things Lusia does for you.</p>
+              <p class="section-sub">{features.length} things Lusia does for you.</p>
             </header>
             <div class="nav-list">
               <EACH {features} as={feature} index={i} key={feature.key}>
@@ -313,27 +336,13 @@
 
                 <div class="preview">
                   <div class="demo-col">
-                    <div class={slotClass(0)} animate={demoMotion(0)}>
-                      <IF {isMounted[0].value}><MotionDemo /></IF>
-                    </div>
-                    <div class={slotClass(1)} animate={demoMotion(1)}>
-                      <IF {isMounted[1].value}><ScrollDemo /></IF>
-                    </div>
-                    <div class={slotClass(2)} animate={demoMotion(2)}>
-                      <IF {isMounted[2].value}><UpdateDemo /></IF>
-                    </div>
-                    <div class={slotClass(3)} animate={demoMotion(3)}>
-                      <IF {isMounted[3].value}><FlowDemo /></IF>
-                    </div>
-                    <div class={slotClass(4)} animate={demoMotion(4)}>
-                      <IF {isMounted[4].value}><TreeDemo /></IF>
-                    </div>
-                    <div class={slotClass(5)} animate={demoMotion(5)}>
-                      <IF {isMounted[5].value}><ScopedDemo /></IF>
-                    </div>
-                    <div class={slotClass(6)} animate={demoMotion(6)}>
-                      <IF {isMounted[6].value}><TerminalMock /></IF>
-                    </div>
+                    <EACH {items} as={item} index={i} key={item.key}>
+                      <div class={slotClass(i.value)} animate={demoMotion(i.value)}>
+                        <IF {isMounted[i.value].value}>
+                          <RENDER {item.component} />
+                        </IF>
+                      </div>
+                    </EACH>
                   </div>
                   <span class="try">Try it</span>
                 </div>
@@ -346,55 +355,15 @@
 
     <IF {phone.value}>
       <div class="phone-list">
-        <article class="phone-item" style={toneStyle(features[0].tone)}>
-          <p class="copy-index">{features[0].number}</p>
-          <h3 class="copy-title">{features[0].title}</h3>
-          <p class="benefit">{features[0].benefit}</p>
-          <div class="phone-demo"><MotionDemo /></div>
-          <FeatureSnippet code={featureSources.motion.code} />
-        </article>
-        <article class="phone-item" style={toneStyle(features[1].tone)}>
-          <p class="copy-index">{features[1].number}</p>
-          <h3 class="copy-title">{features[1].title}</h3>
-          <p class="benefit">{features[1].benefit}</p>
-          <div class="phone-demo"><ScrollDemo /></div>
-          <FeatureSnippet code={featureSources.scroll.code} />
-        </article>
-        <article class="phone-item" style={toneStyle(features[2].tone)}>
-          <p class="copy-index">{features[2].number}</p>
-          <h3 class="copy-title">{features[2].title}</h3>
-          <p class="benefit">{features[2].benefit}</p>
-          <div class="phone-demo"><UpdateDemo /></div>
-          <FeatureSnippet code={featureSources.updates.code} />
-        </article>
-        <article class="phone-item" style={toneStyle(features[3].tone)}>
-          <p class="copy-index">{features[3].number}</p>
-          <h3 class="copy-title">{features[3].title}</h3>
-          <p class="benefit">{features[3].benefit}</p>
-          <div class="phone-demo"><FlowDemo /></div>
-          <FeatureSnippet code={featureSources.flow.code} />
-        </article>
-        <article class="phone-item" style={toneStyle(features[4].tone)}>
-          <p class="copy-index">{features[4].number}</p>
-          <h3 class="copy-title">{features[4].title}</h3>
-          <p class="benefit">{features[4].benefit}</p>
-          <div class="phone-demo"><TreeDemo /></div>
-          <FeatureSnippet code={featureSources.tree.code} />
-        </article>
-        <article class="phone-item" style={toneStyle(features[5].tone)}>
-          <p class="copy-index">{features[5].number}</p>
-          <h3 class="copy-title">{features[5].title}</h3>
-          <p class="benefit">{features[5].benefit}</p>
-          <div class="phone-demo"><ScopedDemo /></div>
-          <FeatureSnippet code={featureSources.scoped.code} />
-        </article>
-        <article class="phone-item" style={toneStyle(features[6].tone)}>
-          <p class="copy-index">{features[6].number}</p>
-          <h3 class="copy-title">{features[6].title}</h3>
-          <p class="benefit">{features[6].benefit}</p>
-          <div class="phone-demo"><TerminalMock /></div>
-          <FeatureSnippet code={featureSources.start.code} />
-        </article>
+        <EACH {items} as={item} key={item.key}>
+          <article class="phone-item" style={toneStyle(item.tone)}>
+            <p class="copy-index">{item.number}</p>
+            <h3 class="copy-title">{item.title}</h3>
+            <p class="benefit">{item.benefit}</p>
+            <div class="phone-demo"><RENDER {item.component} /></div>
+            <FeatureSnippet code={item.code} />
+          </article>
+        </EACH>
       </div>
     </IF>
   </div>
@@ -474,10 +443,11 @@
     }
   }
 
-  // Seven steps of scroll. The extra screen keeps the stage stuck through the last step.
+  // One step of scroll per feature, set by --count.
+  // The extra screen keeps the stage stuck through the last step.
   .track {
     position: relative;
-    height: calc(6 * #{$step-height} + 100vh);
+    height: calc((var(--count) - 1) * #{$step-height} + 100vh);
   }
 
   .marker {
@@ -576,7 +546,7 @@
     font-weight: 800;
   }
 
-  // Each column holds all eight items in one cell. Only the active one shows.
+  // Each column holds all items in one cell. Only the active one shows.
   .copy-col {
     display: grid;
     min-width: 0;

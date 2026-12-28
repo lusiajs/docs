@@ -1,0 +1,53 @@
+@use "theme";
+
+@mixin look {
+  display: grid;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 1.2rem 1.4rem;
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  background: var(--code);
+  font-family: theme.$font-mono;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--fg);
+
+  p {
+    margin: 0;
+    white-space: pre;
+    overflow: auto;
+  }
+
+  .prompt {
+    color: var(--link);
+    font-weight: 700;
+  }
+
+  .caret {
+    display: inline-block;
+    width: 0.6em;
+    height: 1.1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: var(--link);
+    animation: blink 1s steps(1) infinite;
+  }
+
+  .note {
+    color: var(--muted);
+    white-space: normal;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .caret {
+      animation: none;
+    }
+  }
+}

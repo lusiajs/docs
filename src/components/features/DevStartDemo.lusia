@@ -1,0 +1,65 @@
+<script>
+  import { ON, SCREEN } from "lusiajs";
+  import { devStart } from "../../dev-start.ts";
+
+  const reduced = SCREEN.REDUCED_MOTION.value;
+  const cachedShare = (devStart.cachedMs / devStart.firstMs) * 100;
+  const firstLabel = `first start ${devStart.firstMs} ms`;
+  const nextLabel = `next start ${devStart.cachedMs} ms`;
+  const label = `Terminal: ${firstLabel}, ${nextLabel}.`;
+
+  // The bar grows from empty to its share of the first start.
+  // With reduced motion it stays at its final width.
+  function barMotion(share: number) {
+    if (reduced) return [];
+    return {
+      play: { 0: { width: "0%" }, 1: { width: `${share}%` } },
+      on: ON.ATTACH,
+    };
+  }
+
+  function barStyle(share: number): string {
+    return `width: ${share}%`;
+  }
+</script>
+
+<div class="terminal" role="img" aria-label={label}>
+  <p><span class="prompt">$</span> bun run dev</p>
+  <p>First start  {devStart.firstMs} ms</p>
+  <span class="bar-track">
+    <span class="bar" style={barStyle(100)} animate={barMotion(100)}></span>
+  </span>
+  <p><span class="prompt">$</span> bun run dev</p>
+  <p>Next start  {devStart.cachedMs} ms</p>
+  <span class="bar-track">
+    <span
+      class="bar"
+      style={barStyle(cachedShare)}
+      animate={barMotion(cachedShare)}
+    ></span>
+  </span>
+  <p class="note">New project, Lusia {devStart.version}</p>
+</div>
+
+<style scoped>
+  @use "../../styles/terminal" as terminal;
+
+  .terminal {
+    @include terminal.look;
+  }
+
+  .bar-track {
+    display: block;
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--line);
+  }
+
+  .bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--mint);
+  }
+</style>

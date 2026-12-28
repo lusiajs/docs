@@ -1,0 +1,63 @@
+<script>
+  import { variable } from "lusiajs";
+
+  const loads = variable(0);
+  const picture = variable("/logo.svg?load=0");
+
+  function loadAgain() {
+    loads.value = loads.value + 1;
+    picture.value = `/logo.svg?load=${loads.value}`;
+  }
+
+  function breakIt() {
+    picture.value = "/missing.svg";
+  }
+</script>
+
+<div class="loading-demo">
+  <div class="buttons">
+    <button onclick={loadAgain} type="button">Load again</button>
+    <button onclick={breakIt} type="button">Break it</button>
+  </div>
+  <div class="picture">
+    <img src={picture} width="64" height="64" alt="">
+      <LOADING>
+        <p>Loading the picture</p>
+      </LOADING>
+      <FALLBACK>
+        <p>The picture is missing</p>
+      </FALLBACK>
+    </img>
+  </div>
+</div>
+
+<style scoped>
+  @use "../../styles/demo" as demo;
+
+  .loading-demo {
+    display: grid;
+    gap: 0.75rem;
+    width: 100%;
+    color: var(--fg);
+  }
+
+  .buttons {
+    @include demo.row;
+  }
+
+  .picture {
+    display: grid;
+    align-content: start;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 96px;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  button {
+    @include demo.button;
+  }
+</style>

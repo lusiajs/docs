@@ -1,0 +1,77 @@
+<script>
+  import { variable } from "lusiajs";
+
+  const open = variable(false);
+
+  function openPopup() {
+    open.value = true;
+  }
+
+  function closePopup() {
+    open.value = false;
+  }
+</script>
+
+<div class="portal-box">
+  <p>This box cuts off what sticks out</p>
+  <button onclick={openPopup} type="button">Open popup</button>
+  <IF {open}>
+    <PORTAL target="body">
+      <div class="popup">
+        <p>I am outside the box</p>
+        <button onclick={closePopup} type="button">Close popup</button>
+      </div>
+    </PORTAL>
+  </IF>
+</div>
+
+<style scoped>
+  @use "../../styles/demo" as demo;
+
+  .portal-box {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.6rem;
+    box-sizing: border-box;
+    width: 100%;
+    height: 9rem;
+    padding: 1rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--fg);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  button {
+    @include demo.button;
+  }
+
+  .popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 100;
+    transform: translate(-50%, -50%);
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+
+    button {
+      @include demo.button;
+    }
+  }
+</style>

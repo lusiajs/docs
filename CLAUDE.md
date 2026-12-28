@@ -42,6 +42,8 @@ Use Conventional Commits. One commit per logical change. Before committing, look
 
 Every 6 hours `.github/workflows/update-framework.yml` runs `bun update lusiajs`. If the version changed, it runs typecheck, test and build, then pushes to `main` and deploys. If a check fails, nothing is pushed and a person must fix the docs.
 
+A new framework feature must be on a Home card (`covers` in `src/features.ts`) or in `guideOnly` (`src/feature-coverage.ts`); a test fails until it is.
+
 # 11. Indent script and style
 
 Indent the code inside `<script>` and `<style>` by 2 spaces, in `.lusia` files and in every code example shown on the site. The framework allows flush-left code, but this is the house style.
