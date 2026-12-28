@@ -1,0 +1,38 @@
+<script>
+  import { EVENT, listen, onAttach, variable } from "lusiajs";
+
+  const answer = variable("No");
+  const cardEl = variable<HTMLElement | null>(null);
+
+  onAttach(() => {
+    const card = cardEl.value!;
+    listen(
+      card,
+      EVENT.VIEW,
+      ({ in: visible }) => {
+        answer.value = visible ? "Yes" : "No";
+      },
+      { margin: { top: "40%" }, amount: 1 },
+    );
+  });
+</script>
+
+<article class="view-margin-demo" bind-element={cardEl}>
+  <p>Below the top 40%: {answer}</p>
+</article>
+
+<style scoped>
+  .view-margin-demo {
+    display: grid;
+    justify-items: start;
+    gap: 0.4rem;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: var(--lavender-soft);
+    color: var(--fg);
+
+    p {
+      margin: 0;
+    }
+  }
+</style>

@@ -37,6 +37,8 @@ import OnName from "./demos/events/OnName.lusia";
 import onNameSource from "./demos/events/OnName.lusia?raw";
 import Listen from "./demos/events/Listen.lusia";
 import listenSource from "./demos/events/Listen.lusia?raw";
+import ViewMargin from "./demos/events/ViewMargin.lusia";
+import viewMarginSource from "./demos/events/ViewMargin.lusia?raw";
 import ClickOutside from "./demos/events/ClickOutside.lusia";
 import clickOutsideSource from "./demos/events/ClickOutside.lusia?raw";
 import KeepRunning from "./demos/events/KeepRunning.lusia";
@@ -1927,6 +1929,14 @@ export const catalog: Record<string, CatalogEntry> = {
           "listen() watches a DOM click and the EVENT.VIEW event on the card. Both stop when the component detaches.",
         components: [Listen],
         sources: [{ path: "src/demos/events/Listen.lusia", text: listenSource }],
+      },
+      {
+        id: "listen-view-margin",
+        title: "Ignore one side of the screen",
+        caption:
+          'margin: { top: "40%" } leaves out the top 40% of the screen. Scroll the page and watch the answer.',
+        components: [ViewMargin],
+        sources: [{ path: "src/demos/events/ViewMargin.lusia", text: viewMarginSource }],
       },
     ],
   },
