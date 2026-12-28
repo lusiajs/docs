@@ -1,4 +1,5 @@
 import { EVENT, keepRunning, listen, type Stop } from "lusiajs";
+import { READER_EVENTS } from "./hash-scroll.ts";
 import { currentLinks, setCurrentLinks } from "./sidebar-follow.ts";
 
 // The CSS selectors of the page's section and demo targets. Each target's id matches the hash of a sidebar link.
@@ -12,18 +13,25 @@ interface Spy {
   demos: HTMLElement[];
   visible: Set<HTMLElement>;
   atBottom: boolean;
+  landingLine: number;
+  held: boolean;
   linksById: Map<string, HTMLAnchorElement[]>;
 }
 
 // Runs while a page with a #sidebar is attached. The signal stops every view listener.
 export function initScrollSpy(signal: AbortSignal, targets: SpyTargets): void {
+  const sections = queryAll(targets.sections);
+  const linksById = groupLinksById(document.querySelector<HTMLElement>("#sidebar")!);
   const spy: Spy = {
-    sections: queryAll(targets.sections),
+    sections,
     demos: [],
     visible: new Set(),
     atBottom: false,
-    linksById: groupLinksById(document.querySelector<HTMLElement>("#sidebar")!),
+    landingLine: readLandingLine(sections[0]),
+    held: holdsAddress(linksById),
+    linksById,
   };
+  watchAddress(spy, signal);
   const stops = watchTargets(spy);
   const observer = targets.demos ? watchDemos(spy, targets.demos, stops) : null;
   const end = document.querySelector<HTMLElement>("[data-spy-end]");
@@ -53,11 +61,60 @@ function watchTargets(spy: Spy): Stop[] {
   return stops;
 }
 
+// A target counts from the landing line down, so a clicked section is the one under it.
 function watchTarget(spy: Spy, target: HTMLElement): Stop {
-  return listen(target, EVENT.VIEW, ({ in: isIn }) => {
-    setVisible(spy.visible, target, isIn);
-    activate(spy);
-  });
+  return listen(
+    target,
+    EVENT.VIEW,
+    ({ in: isIn }) => {
+      setVisible(spy.visible, target, isIn);
+      activate(spy);
+    },
+    { margin: { top: spy.landingLine }, amount: 0 },
+  );
+}
+
+// The screen line a clicked section lands on: the page's scroll padding plus its scroll margin.
+function readLandingLine(section: HTMLElement | undefined): number {
+  const padding = readPx(getComputedStyle(document.documentElement).scrollPaddingTop);
+  const margin = section ? readPx(getComputedStyle(section).scrollMarginTop) : 0;
+  return padding + margin;
+}
+
+function readPx(value: string): number {
+  const px = Number.parseFloat(value);
+  return Number.isNaN(px) ? 0 : px;
+}
+
+// A click on a sidebar link holds its mark. A reader scroll releases it.
+// The next view change marks again.
+function watchAddress(spy: Spy, signal: AbortSignal): void {
+  const hold = (): void => {
+    spy.held = holdsAddress(spy.linksById);
+  };
+  const release = (): void => {
+    spy.held = false;
+  };
+  for (const type of ["locationchange", "popstate"]) {
+    window.addEventListener(type, hold, { signal });
+  }
+  for (const type of READER_EVENTS) {
+    window.addEventListener(type, release, { passive: true, signal });
+  }
+}
+
+// True when the address names a sidebar link, so that link stays marked.
+function holdsAddress(linksById: Map<string, HTMLAnchorElement[]>): boolean {
+  if (!location.hash) return false;
+  return linksById.has(decodedHash());
+}
+
+function decodedHash(): string {
+  try {
+    return decodeURIComponent(location.hash.slice(1));
+  } catch {
+    return location.hash.slice(1);
+  }
 }
 
 // Demos mount after the page attaches, so each one is watched when it appears. The list stays in page order.
@@ -119,6 +176,7 @@ function nestedDemo(
 }
 
 function activate(spy: Spy): void {
+  if (spy.held) return;
   const section = current(spy.sections, spy.visible, spy.atBottom);
   const demo = nestedDemo(section, current(spy.demos, spy.visible, spy.atBottom));
   const links = [...linksFor(spy, section), ...linksFor(spy, demo)];

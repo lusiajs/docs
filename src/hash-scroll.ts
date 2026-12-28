@@ -3,7 +3,7 @@ const HOLD_MS = 3000;
 // How long to wait for a hash target that a lazy component has not mounted yet.
 const HASH_WAIT_MS = 10_000;
 // Any of these means the reader is scrolling, so the page stops moving the target.
-const READER_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+export const READER_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
 
 let release: (() => void) | undefined;
 

@@ -253,7 +253,164 @@ suite("Reference page after the lazy mount", () => {
   );
 });
 
+// The Guide's hash target is held for 3000 ms while lazy demos load, so the mark is sampled past that.
+const SETTLE_SAMPLE_MS = 3500;
+const SAMPLE_GAP_MS = 100;
+const ON_ATTACH = '#sidebar a[href$="#on-attach"]';
+const DETACH = '#sidebar a[href$="#detach"]';
+// The window height where the sidebar marked the section before the clicked one.
+const SIDEBAR_VIEW_HEIGHT = 700;
+
+interface MarkState {
+  onAttach: boolean;
+  detach: boolean;
+}
+
+async function openGuideAtHeight(height: number, path = "/guide"): Promise<Page> {
+  const page = await openSitePage(browser!);
+  await page.setViewportSize({ width: 1280, height });
+  await page.goto(`${site!.base}${path}`);
+  return page;
+}
+
+async function waitForDemos(page: Page): Promise<void> {
+  await page.waitForFunction(() => document.querySelectorAll(".demo-block").length > 0, undefined, {
+    timeout: 15_000,
+  });
+}
+
+// The hash of the deepest marked sidebar link, or null when none is marked.
+async function markedHash(page: Page): Promise<string | null> {
+  return page.evaluate(() => {
+    const marked = document.querySelectorAll<HTMLAnchorElement>('#sidebar a[aria-current="page"]');
+    return marked.length > 0 ? marked[marked.length - 1]!.hash : null;
+  });
+}
+
+async function markState(page: Page): Promise<MarkState> {
+  return page.evaluate(
+    ([onAttach, detach]) => ({
+      onAttach: document.querySelector(onAttach)?.getAttribute("aria-current") === "page",
+      detach: document.querySelector(detach)?.getAttribute("aria-current") === "page",
+    }),
+    [ON_ATTACH, DETACH] as const,
+  );
+}
+
+async function sampleMarks(page: Page, ms: number): Promise<MarkState[]> {
+  const samples: MarkState[] = [];
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    samples.push(await markState(page));
+    await page.waitForTimeout(SAMPLE_GAP_MS);
+  }
+  return samples;
+}
+
 suite("Guide page after the lazy mount", () => {
+  test(
+    "keeps a clicked sidebar section marked after the lazy demos load",
+    async () => {
+      const page = await openGuideAtHeight(SIDEBAR_VIEW_HEIGHT);
+      await waitForDemos(page);
+      await page.locator(ON_ATTACH).click();
+      await page.waitForFunction(() => location.hash === "#on-attach");
+      expect(await markState(page)).toEqual({ onAttach: true, detach: false });
+      const samples = await sampleMarks(page, SETTLE_SAMPLE_MS);
+      expect(samples.filter((sample) => sample.detach)).toEqual([]);
+      expect(samples.at(-1)).toEqual({ onAttach: true, detach: false });
+      await page.close();
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "moves the mark to a later section after a wheel scroll past it",
+    async () => {
+      const page = await openGuideAtHeight(SIDEBAR_VIEW_HEIGHT);
+      await waitForDemos(page);
+      await page.locator(ON_ATTACH).click();
+      await page.waitForFunction(() => location.hash === "#on-attach");
+      await page.mouse.move(640, 400);
+      // The section is tall once its demos load, so the gesture scrolls well past it.
+      for (let step = 0; step < 6; step++) await page.mouse.wheel(0, 600);
+      await page.waitForFunction(
+        () => {
+          const marked = document.querySelectorAll<HTMLAnchorElement>(
+            '#sidebar a[aria-current="page"]',
+          );
+          const hash = marked[marked.length - 1]?.hash;
+          return hash !== undefined && hash !== "" && hash !== "#on-attach";
+        },
+        undefined,
+        { timeout: 5_000 },
+      );
+      const later = await page.evaluate(() => {
+        const marked = document.querySelectorAll<HTMLAnchorElement>(
+          '#sidebar a[aria-current="page"]',
+        );
+        const target = document.getElementById(marked[marked.length - 1]!.hash.slice(1));
+        const section = target?.closest(".doc-section") ?? target;
+        const clicked = document.getElementById("on-attach")!;
+        return (
+          section !== clicked &&
+          (clicked.compareDocumentPosition(section!) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+        );
+      });
+      expect(later).toBe(true);
+      await page.close();
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "opens a section from its address and keeps it marked",
+    async () => {
+      const page = await openGuideAtHeight(SIDEBAR_VIEW_HEIGHT, "/guide#on-attach");
+      await waitForDemos(page);
+      await page.waitForFunction(() => location.hash === "#on-attach");
+      await page.waitForFunction(
+        (selector) => document.querySelector(selector)?.getAttribute("aria-current") === "page",
+        ON_ATTACH,
+        { timeout: 5_000 },
+      );
+      const samples = await sampleMarks(page, SETTLE_SAMPLE_MS);
+      expect(samples.filter((sample) => sample.detach)).toEqual([]);
+      expect(samples.at(-1)).toEqual({ onAttach: true, detach: false });
+      await page.close();
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  test(
+    "marks the last Guide link, even when it cannot reach the landing line",
+    async () => {
+      const page = await openGuideAtHeight(SIDEBAR_VIEW_HEIGHT);
+      await waitForDemos(page);
+      const id = await page.evaluate(() => {
+        const links = [...document.querySelectorAll<HTMLAnchorElement>("#sidebar a")].filter(
+          (link) =>
+            link.pathname === "/guide" &&
+            link.hash.length > 1 &&
+            document.getElementById(link.hash.slice(1)) !== null,
+        );
+        return links.at(-1)!.hash.slice(1);
+      });
+      await page.locator(`#sidebar a[href$="#${id}"]`).click();
+      await page.waitForFunction((hash) => location.hash === hash, `#${id}`);
+      const samples: (string | null)[] = [];
+      const end = Date.now() + SETTLE_SAMPLE_MS;
+      while (Date.now() < end) {
+        samples.push(await markedHash(page));
+        await page.waitForTimeout(SAMPLE_GAP_MS);
+      }
+      expect(samples.at(-1)).toBe(`#${id}`);
+      expect(samples.every((hash) => hash === `#${id}`)).toBe(true);
+      await page.close();
+    },
+    TEST_TIMEOUT_MS,
+  );
+
   test(
     "marks a demo's sub-link and moves the indicator after scrolling",
     async () => {
